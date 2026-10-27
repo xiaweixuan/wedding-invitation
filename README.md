@@ -1,90 +1,49 @@
-# React + Vite + Hono + Cloudflare Workers
+# 婚礼出席登记
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/vite-react-template)
+Vite + React 前端，Hono + Cloudflare Workers 后端。
 
-This template provides a minimal setup for building a React application with TypeScript and Vite, designed to run on Cloudflare Workers. It features hot module replacement, ESLint integration, and the flexibility of Workers deployments.
-
-![React + TypeScript + Vite + Cloudflare Workers](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/fc7b4b62-442b-4769-641b-ad4422d74300/public)
-
-<!-- dash-content-start -->
-
-🚀 Supercharge your web development with this powerful stack:
-
-- [**React**](https://react.dev/) - A modern UI library for building interactive interfaces
-- [**Vite**](https://vite.dev/) - Lightning-fast build tooling and development server
-- [**Hono**](https://hono.dev/) - Ultralight, modern backend framework
-- [**Cloudflare Workers**](https://developers.cloudflare.com/workers/) - Edge computing platform for global deployment
-
-### ✨ Key Features
-
-- 🔥 Hot Module Replacement (HMR) for rapid development
-- 📦 TypeScript support out of the box
-- 🛠️ ESLint configuration included
-- ⚡ Zero-config deployment to Cloudflare's global network
-- 🎯 API routes with Hono's elegant routing
-- 🔄 Full-stack development setup
-- 🔎 Built-in Observability to monitor your Worker
-
-Get started in minutes with local development or deploy directly via the Cloudflare dashboard. Perfect for building modern, performant web applications at the edge.
-
-<!-- dash-content-end -->
-
-## Getting Started
-
-To start a new project with this template, run:
+## 本地运行
 
 ```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/vite-react-template
-```
-
-A live deployment of this template is available at:
-[https://react-vite-template.templates.workers.dev](https://react-vite-template.templates.workers.dev)
-
-## Development
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server with:
-
-```bash
+npm ci
+cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-Your application will be available at [http://localhost:5173](http://localhost:5173).
+在 `.dev.vars` 中填入飞书应用配置（该文件已被 Git 忽略）：
 
-## Production
+- `FEISHU_APP_ID`、`FEISHU_APP_SECRET`：应用凭证。
+- `FEISHU_TABLE_ID`：数据表 ID。
+- `FEISHU_WIKI_TOKEN`：知识库链接 `/wiki/` 后的 token。
+- `FEISHU_BASE_TOKEN`：可选，直接指定多维表格 app_token；设置后无需解析知识库。
 
-Build your project for production:
+飞书表格字段为 `姓名`、`出席人数`，当前两列均为文本类型，人数会转成字符串写入。应用须拥有新增记录、目标表格编辑权限；使用知识库链接时还须拥有知识库节点读取权限。
+
+## 请求流程
+
+前端 `src/react-app/AttendanceForm.tsx` 向 `POST /api/hello` 提交：
+
+```json
+{ "name": "张三", "attendanceCount": 2 }
+```
+
+`src/worker/index.ts` 校验姓名及 1–999 的整数人数，通过 `src/worker/feishu.ts` 写入飞书。写入成功才返回成功消息；无效输入返回 400，飞书调用失败返回 502，详细原因打印在后端日志。
+
+## 验证和部署
 
 ```bash
+npm run lint
 npm run build
 ```
 
-Preview your build locally:
+在 Cloudflare 项目的 Workers 设置中配置同名环境变量，将 `FEISHU_APP_SECRET` 设为 Secret。也可使用 CLI 逐项配置：
 
 ```bash
-npm run preview
+npx wrangler secret put FEISHU_APP_ID
+npx wrangler secret put FEISHU_APP_SECRET
+npx wrangler secret put FEISHU_WIKI_TOKEN
+npx wrangler secret put FEISHU_TABLE_ID
+npm run deploy
 ```
 
-Deploy your project to Cloudflare Workers:
-
-```bash
-npm run build && npm run deploy
-```
-
-Monitor your workers:
-
-```bash
-npx wrangler tail
-```
-
-## Additional Resources
-
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Vite Documentation](https://vitejs.dev/guide/)
-- [React Documentation](https://reactjs.org/)
-- [Hono Documentation](https://hono.dev/)
+`.dev.vars` 只供本地使用，不会随部署上传。密钥不应配置为 `VITE_` 前缀变量，避免被打包到浏览器。
