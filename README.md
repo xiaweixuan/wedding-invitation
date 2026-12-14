@@ -2,6 +2,12 @@
 
 Vite + React 前端，Hono + Cloudflare Workers 后端。
 
+## 逐屏编辑
+
+- 把照片放到 `src/react-app/assets/cover/`，在 `src/react-app/invitation.ts` 中用 `import wedding from './assets/cover/wedding.jpg'` 引入，再将它加入 `photos` 数组，例如 `{ src: wedding, x: 50, y: 45 }`。两个数值表示横向和纵向裁切位置的百分比。单张照片往返平移，多张照片按顺序淡入。
+- 首屏位于 `src/react-app/cover/`。在 `App.tsx` 的 `article` 内按阅读顺序添加后续区块。向下翻屏始终定位到这个容器的顶部。
+- 图案 SVG 来自 [gettingmarried.fyi](https://gettingmarried.fyi/)，公开发布前请确认授权或换成自己的图案。Wanted Sans 的许可见 `src/react-app/assets/cover/Wanted-OFL.txt`。
+
 ## 本地运行
 
 ```bash

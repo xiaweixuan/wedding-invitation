@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 
 type RequestState = 'idle' | 'loading' | 'success' | 'error'
 
 export function AttendanceForm() {
+  const nameId = useId()
+  const countId = useId()
   const [message, setMessage] = useState('')
   const [requestState, setRequestState] = useState<RequestState>('idle')
 
@@ -45,12 +47,12 @@ export function AttendanceForm() {
       <h2>填写出席信息</h2>
       <form className="attendance-form" onSubmit={submitAttendance}>
         <div>
-          <label htmlFor="name">姓名</label>
-          <input id="name" name="name" autoComplete="name" placeholder="请输入您的姓名" required maxLength={100} className={inputClassName} />
+          <label htmlFor={nameId}>姓名</label>
+          <input id={nameId} name="name" autoComplete="name" placeholder="请输入您的姓名" required maxLength={100} className={inputClassName} />
         </div>
         <div>
-          <label htmlFor="attendanceCount">出席人数</label>
-          <input id="attendanceCount" name="attendanceCount" type="number" min={1} max={999} step={1} defaultValue={1} required className={inputClassName} />
+          <label htmlFor={countId}>出席人数</label>
+          <input id={countId} name="attendanceCount" type="number" min={1} max={999} step={1} defaultValue={1} required className={inputClassName} />
         </div>
         <button type="submit" disabled={requestState === 'loading'}>
             {requestState === 'loading' ? '提交中...' : '提交'}

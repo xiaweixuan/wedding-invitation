@@ -1,0 +1,96 @@
+.cover {
+  --bottom: 24px;
+  --mark: clamp(270px, 44vw, 660px);
+  --brightness: 1;
+  --paper: white;
+  --ink: #191919;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #242728;
+  color: white;
+}
+
+.backdrop, .backdrop > div {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.backdrop > img {
+  position: absolute;
+  opacity: 0;
+  filter: blur(8px) brightness(var(--brightness));
+  user-select: none;
+}
+.backdrop > div {
+  z-index: 2;
+  mask: var(--shape) center / var(--mark) auto no-repeat;
+}
+.pair {
+  --shape: url('../assets/cover/pair.svg');
+  background: white;
+  mix-blend-mode: difference;
+}
+.tie {
+  --shape: url('../assets/cover/tie.svg');
+  background: rgb(6 6 6 / 46%);
+}
+.ribbon {
+  --shape: url('../assets/cover/ribbon.svg');
+  background: rgb(237 27 21 / 70%);
+}
+.backdrop .loading {
+  z-index: 4;
+  mask: none;
+  pointer-events: auto;
+  background: var(--paper);
+}
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  mask: url('../assets/cover/pair.svg') center / var(--mark) auto no-repeat;
+  animation: breathe 1.5s ease-in-out infinite;
+}
+.loading[data-ready=true] { animation: reveal .8s .5s ease-in-out forwards; pointer-events: none; }
+.loading[data-ready=true]::after { animation-iteration-count: 1; }
+@keyframes breathe { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@keyframes reveal { to { opacity: 0; visibility: hidden; } }
+
+.cover .continue {
+  position: absolute;
+  bottom: calc(var(--bottom) + env(safe-area-inset-bottom));
+  z-index: 3;
+  mix-blend-mode: difference;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: end center;
+}
+.continue svg { animation: hint 3.2s ease-in-out infinite; }
+@keyframes hint { 0%, 100% { transform: translateY(-6px); } 50% { transform: none; } }
+
+.continue:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .cover { --mark: min(80%, 440px); --bottom: 20px; }
+}
+@media (max-height: 400px) {
+  .cover { --bottom: 8px; }
+}
+@media (prefers-color-scheme: dark) {
+  .cover { --brightness: .65; --paper: #171717; --ink: #f4f4f1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .continue svg, .loading::after { animation: none; }
+  .loading[data-ready=true] { display: none; }
+}
