@@ -1,0 +1,889 @@
+/* "夏天情歌" handmade scrapbook wedding invitation template */
+.sl-sheet {
+  --ink: #2b2724;
+  --muted: #6c645e;
+  --crimson: #a61b1b;
+  --crimson-dark: #8c1414;
+  --paper: #f7f3eb;
+  --butter: #efe2a8;
+  width: 100%;
+  color: var(--ink);
+  font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  padding: 52px 24px calc(76px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 56px;
+  /* Subtle warm handmade paper grain */
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgb(138 118 94 / 7%) 1px, transparent 0),
+    radial-gradient(rgb(166 142 114 / 5%) 1px, transparent 0);
+  background-size: 26px 26px, 41px 41px;
+  background-position: 0 0, 13px 17px;
+}
+
+.sl-block {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 1. Top Calligraphy Header & Open-Envelope Hero */
+.sl-brush-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.sl-brush-line {
+  margin: 0;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: clamp(24px, 6.4vw, 30px);
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sl-label-box {
+  background: #ffffff;
+  padding: 1px 10px;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgb(43 39 36 / 8%);
+  transform: rotate(-1.2deg);
+}
+
+.sl-brush-sub {
+  position: relative;
+  display: block;
+  margin-top: 2px;
+}
+
+.sl-yellow-dab {
+  position: absolute;
+  right: -22px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 44% 56% 62% 38% / 50% 42% 58% 50%;
+  background: var(--butter);
+  opacity: 0.72;
+  z-index: -1;
+}
+
+.sl-envelope-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.sl-welcome-cursive {
+  margin: 0 0 -14px;
+  align-self: flex-end;
+  padding-right: 10px;
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  font-weight: 600;
+  color: #6b7238;
+  text-shadow: 0 0 8px var(--butter), 1px 1px 0 var(--butter);
+  transform: rotate(-4deg);
+  z-index: 4;
+}
+
+.sl-envelope {
+  position: relative;
+  width: min(88%, 310px);
+  aspect-ratio: 1 / 0.96;
+  margin-top: 14px;
+}
+
+.sl-env-flap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44%;
+  background: #e9ebec;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 6%));
+  z-index: 1;
+}
+
+.sl-env-card {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 22%;
+  height: 56%;
+  background: #f8f9fa;
+  border-radius: 3px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+  padding: 14px 12px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #7c93ad;
+  z-index: 2;
+}
+
+.sl-env-cutout {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 54%;
+  height: 82%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 5px;
+  background: #ffffff;
+  border-radius: 120px 120px 14px 14px;
+  box-shadow: 0 10px 24px rgb(43 39 36 / 16%);
+  overflow: hidden;
+}
+
+.sl-env-cutout img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 116px 116px 10px 10px;
+  display: block;
+}
+
+.sl-env-pocket {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  background: linear-gradient(180deg, #e5e7e8 0%, #dcdfe1 100%);
+  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 10%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.env-star {
+  position: absolute;
+  font-size: 11px;
+  color: #55595e;
+  opacity: 0.65;
+}
+.env-star.s1 { left: 12%; top: 38%; }
+.env-star.s2 { left: 20%; bottom: 18%; font-size: 9px; }
+.env-star.s3 { right: 14%; top: 34%; }
+.env-star.s4 { right: 22%; bottom: 14%; font-size: 10px; }
+
+.sl-display-word {
+  margin-top: 22px;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(44px, 13vw, 56px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.star-i {
+  position: relative;
+  display: inline-block;
+}
+
+.star-i::after {
+  content: '✦';
+  position: absolute;
+  top: -0.15em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.34em;
+  color: var(--ink);
+}
+
+.sl-happy-pill {
+  margin-top: 6px;
+  align-self: flex-end;
+  margin-right: 12%;
+  padding: 4px 12px;
+  background: #ffffff;
+  border-radius: 999px;
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  color: #4b4642;
+  box-shadow: 0 3px 10px rgb(43 39 36 / 10%);
+  transform: rotate(5deg);
+}
+
+/* 2. Childhood / Couple Circular Cutout Portraits */
+.sl-portrait-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.sl-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sl-cutout-wrap {
+  position: relative;
+  width: clamp(104px, 28vw, 128px);
+  height: clamp(104px, 28vw, 128px);
+}
+
+.sl-cutout-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  padding: 5px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgb(43 39 36 / 12%);
+  overflow: hidden;
+}
+
+.sl-cutout-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.sl-name-brush {
+  margin: 14px 0 0;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.doodle-bow {
+  width: 44px;
+  height: auto;
+  margin-bottom: 24px;
+}
+
+.sl-stars-left {
+  position: absolute;
+  left: -26px;
+  top: 4px;
+  width: 34px;
+}
+
+.sl-bubble-right {
+  position: absolute;
+  right: -22px;
+  bottom: -10px;
+  width: 52px;
+}
+
+/* 3. Centered Heartfelt Copy Blocks */
+.sl-copy {
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 2.25;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.sl-copy p {
+  margin: 0;
+}
+
+.sl-smile {
+  margin-top: 4px !important;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  color: var(--muted);
+}
+
+/* 4. Photo Frames & Corner Doodles */
+.sl-photo-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 4px;
+  background: #ebe6de;
+  box-shadow: 0 10px 28px rgb(43 39 36 / 10%);
+}
+
+.sl-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.sl-photo-frame.portrait {
+  width: 88%;
+  aspect-ratio: 3 / 4;
+}
+
+.sl-photo-frame.landscape {
+  width: 92%;
+  aspect-ratio: 4 / 3;
+}
+
+.sl-photo-frame.tall {
+  aspect-ratio: 3 / 4.2;
+}
+
+.sl-photo-frame.mini-wide {
+  width: 68%;
+  aspect-ratio: 4 / 3;
+}
+
+.doodle-notes {
+  width: 56px;
+  height: auto;
+  pointer-events: none;
+}
+
+.sl-corner-tl {
+  position: absolute;
+  top: -20px;
+  left: -18px;
+  transform: rotate(-10deg);
+}
+
+.sl-corner-br {
+  position: absolute;
+  right: -18px;
+  bottom: -22px;
+  transform: rotate(8deg);
+}
+
+/* 5. Relationship Milestone Timeline & Staggered Collage */
+.sl-timeline {
+  gap: 24px;
+}
+
+.sl-milestone {
+  text-align: center;
+}
+
+.sl-milestone-date {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.sl-milestone-date span {
+  margin-left: 6px;
+}
+
+.sl-milestone-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.sl-timeline-photo {
+  margin: 10px 0;
+}
+
+.sl-staggered-vertical {
+  width: 94%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.sl-staggered-vertical .right {
+  margin-top: 34px;
+}
+
+/* 7. Bilingual Quote & Polaroid */
+.sl-quote-section {
+  gap: 32px;
+}
+
+.sl-bilingual-quote {
+  text-align: center;
+}
+
+.sl-quote-en {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 25px;
+  line-height: 1.25;
+  color: var(--crimson);
+}
+
+.sl-quote-zh {
+  margin: 6px 0 0;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.sl-polaroid {
+  position: relative;
+  width: 82%;
+  padding: 12px 12px 44px;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 12px 30px rgb(43 39 36 / 12%);
+}
+
+.sl-polaroid img {
+  width: 100%;
+  aspect-ratio: 3 / 3.8;
+  object-fit: cover;
+  display: block;
+}
+
+.sl-polaroid-sparkles {
+  position: absolute;
+  right: -12px;
+  bottom: -8px;
+  width: 54px;
+}
+
+/* 8. Staggered Horizontal Pair */
+.sl-story-pair {
+  gap: 32px;
+}
+
+.sl-staggered-horizontal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sl-sh-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sl-sh-row.top {
+  justify-content: flex-start;
+}
+
+.sl-sh-row.bottom {
+  justify-content: flex-end;
+}
+
+.sl-sh-bow {
+  width: 52px;
+  margin: 0;
+  transform: rotate(8deg);
+}
+
+.sl-sh-stars {
+  width: 42px;
+}
+
+.sl-welcome-corner {
+  position: absolute;
+  left: -24px;
+  bottom: -18px;
+  font-family: 'Caveat', cursive;
+  font-size: 22px;
+  font-weight: 600;
+  color: #6b7238;
+  text-shadow: 0 0 8px var(--butter), 1px 1px 0 var(--butter);
+  white-space: nowrap;
+}
+
+/* 9. Invitation Closing + Red Cursive */
+.sl-red-script {
+  margin-top: 10px !important;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: 22px;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+}
+
+/* 10. Look Header + Live Countdown + Calendar */
+.look-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.look-pill {
+  padding: 2px 10px;
+  background: #ffffff;
+  border: 1.4px solid var(--ink);
+  border-radius: 999px;
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  transform: rotate(-8deg);
+}
+
+.look-title {
+  margin: 0;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+}
+
+.look-notes {
+  width: 44px;
+  margin-left: -4px;
+}
+
+.sl-countdown {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 320px;
+}
+
+.sl-cd-card {
+  aspect-ratio: 1 / 1.05;
+  background: var(--crimson);
+  color: #ffffff;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgb(166 27 27 / 22%);
+}
+
+.sl-cd-card strong {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-cd-card span {
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.88;
+}
+
+.sl-calendar {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 32px;
+  text-align: center;
+}
+
+.sl-cal-header {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--crimson);
+  margin-bottom: 14px;
+}
+
+.sl-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 13px;
+  color: var(--crimson);
+  margin-bottom: 10px;
+}
+
+.sl-cal-grid-wrap {
+  position: relative;
+  padding: 6px 0;
+}
+
+.sl-cal-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 84px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgb(166 27 27 / 9%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.sl-cal-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 10px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.sl-cal-day {
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.sl-cal-day.active {
+  background: var(--crimson);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(166 27 27 / 32%);
+}
+
+.sl-cal-sub {
+  margin: 18px 0 4px;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.sl-cal-lunar {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.sl-date-photo,
+.sl-venue-photo {
+  margin-top: 28px;
+}
+
+/* 11. Wedding Venue & Stylized Map Card */
+.sl-venue-name {
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.sl-map-card {
+  width: 92%;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 10px 28px rgb(43 39 36 / 10%);
+}
+
+.sl-map-canvas {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef3ed;
+}
+
+.sl-map-park {
+  position: absolute;
+  right: 8%;
+  bottom: 12%;
+  width: 42%;
+  height: 46%;
+  border-radius: 26% 74% 64% 36%;
+  background: #d5e6cf;
+}
+
+.sl-map-road {
+  position: absolute;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #dce3db;
+}
+
+.sl-map-road.r1 {
+  left: -10%;
+  right: -10%;
+  top: 48%;
+  height: 14px;
+  transform: rotate(-8deg);
+}
+
+.sl-map-road.r2 {
+  top: -10%;
+  bottom: -10%;
+  left: 36%;
+  width: 12px;
+  transform: rotate(12deg);
+}
+
+.sl-map-road.r3 {
+  left: -10%;
+  right: -10%;
+  top: 76%;
+  height: 9px;
+  transform: rotate(6deg);
+}
+
+.sl-map-pin {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.sl-pin-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--crimson);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgb(166 27 27 / 38%);
+}
+
+.sl-pin-label {
+  padding: 3px 10px;
+  background: #ffffff;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  white-space: nowrap;
+}
+
+.sl-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px 4px;
+}
+
+.sl-map-brand {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sl-map-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #23a261;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgb(35 162 97 / 32%);
+}
+
+/* 12. RSVP Form Overrides matching the crimson scrapbook style */
+.sl-rsvp-section {
+  width: 100%;
+}
+
+.sl-rsvp-section .attendance-card {
+  width: 92%;
+  max-width: 360px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.sl-rsvp-section .attendance-card h2 {
+  display: none;
+}
+
+.sl-rsvp-section .attendance-form {
+  gap: 14px;
+}
+
+.sl-rsvp-section .attendance-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.sl-rsvp-section .attendance-card label::before {
+  content: '* ';
+  color: var(--crimson);
+}
+
+.sl-rsvp-section .form-input {
+  margin-top: 0;
+  border: 1px solid #e5ded4;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 11px 14px;
+  box-shadow: 0 2px 8px rgb(43 39 36 / 4%);
+}
+
+.sl-rsvp-section .attendance-card button {
+  margin-top: 6px;
+  border-radius: 10px;
+  padding: 13px;
+  background: var(--crimson);
+  color: #ffffff;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  box-shadow: 0 8px 20px rgb(166 27 27 / 24%);
+  transition: background-color 180ms ease;
+}
+
+.sl-rsvp-section .attendance-card button:hover {
+  background: var(--crimson-dark);
+}
+
+/* 13. Closing Poem, Bottom Cutout & Red Footer */
+.sl-outro {
+  gap: 30px;
+}
+
+.sl-poem-head {
+  font-weight: 600;
+  margin-bottom: 6px !important;
+}
+
+.sl-bottom-cutout {
+  width: 58%;
+  aspect-ratio: 3 / 3.8;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 140px 140px 24px 24px;
+  box-shadow: 0 12px 28px rgb(43 39 36 / 14%);
+  overflow: hidden;
+}
+
+.sl-bottom-cutout img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 134px 134px 18px 18px;
+  display: block;
+}
+
+.sl-footer-red {
+  margin: 0;
+  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+  text-align: center;
+}

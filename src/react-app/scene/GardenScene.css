@@ -132,7 +132,7 @@
   left: 50%;
   width: 100%;
   z-index: 10;
-  padding: calc(16px + env(safe-area-inset-top)) 16px 12px;
+  padding: calc(42px + env(safe-area-inset-top)) 16px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -140,7 +140,7 @@
   pointer-events: none;
   transform: translate3d(
     -50%,
-    calc((1 - var(--dock, 0)) * clamp(52px, 10dvh, 96px) - var(--title-scroll, 0px)),
+    calc((1 - var(--dock, 0)) * clamp(42px, 8dvh, 78px) - var(--title-scroll, 0px)),
     0
   );
   will-change: transform;
@@ -295,15 +295,15 @@
   pointer-events: none;
 }
 
-/* Stage 3: Rising solid white invitation panel */
+/* Stage 3: Rising invitation panel hosting the "夏天情歌" scrapbook template */
 .garden-sheet {
   position: relative;
   z-index: 2;
   width: 100%;
   margin: 0 auto;
-  padding-top: 48px;
+  padding-top: 124px;
   container-type: inline-size;
-  background: #ffffff;
+  background: #f7f3eb;
 }
 
 @media (min-width: 641px) {
