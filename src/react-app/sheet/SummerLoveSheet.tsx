@@ -561,17 +561,15 @@ export function SummerLoveSheet() {
         <div className="sl-bottom-cutout">
           <img src={p.closingCutout} alt="新人留影" draggable={false} />
         </div>
+
+        <p className="sl-see-you" lang="en">
+          See you on 2027.03.27
+        </p>
       </section>
 
       {/* 14. Interactive Architectural Ink-Sketch Patio — click the wall lamp to turn on the golden light */}
       <section className="sl-patio-section" aria-label="庭院壁灯互动插画">
         <div className="sl-patio-frame" data-lit={lampOn}>
-          <div className="sl-patio-copy">
-            <p>晚风不止，爱意不息</p>
-            <p>诚邀您来</p>
-            <p>见证我们的婚礼</p>
-          </div>
-
           <img
             src={patioSketch}
             alt="手绘庭院咖啡角插画"

@@ -1180,19 +1180,22 @@
   display: block;
 }
 
-.sl-footer-red {
-  margin: 0;
-  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
-  font-size: 21px;
-  letter-spacing: 0.1em;
+.sl-see-you {
+  margin: 6px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--crimson);
   text-align: center;
 }
 
 /* 14. Interactive Ink-Sketch Patio with Clickable Wall Lamp */
 .sl-patio-section {
+  position: relative;
+  z-index: 1;
   width: calc(100% + 48px);
-  margin: 12px -24px calc(-76px - env(safe-area-inset-bottom));
+  margin: -82px -24px calc(-76px - env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1204,25 +1207,6 @@
   aspect-ratio: 3 / 4;
   overflow: hidden;
   user-select: none;
-}
-
-.sl-patio-copy {
-  position: absolute;
-  top: 12.5%;
-  left: 7%;
-  z-index: 3;
-  text-align: left;
-  font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.9;
-  letter-spacing: 0.12em;
-  color: #5a2620;
-  pointer-events: none;
-}
-
-.sl-patio-copy p {
-  margin: 0;
 }
 
 .sl-patio-img {
