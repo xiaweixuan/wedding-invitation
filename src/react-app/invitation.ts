@@ -5,6 +5,7 @@ import snowWalk from './assets/cover/snow-walk.webp'
 export const invitation = {
   title: 'Wedding Invitation',
   couple: '夏炜轩 & 张瑶',
+  bgm: '',
 }
 
 // Set x and y between 0 and 100 to adjust the crop.

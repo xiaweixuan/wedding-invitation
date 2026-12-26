@@ -1,22 +1,36 @@
-import type { RefObject } from 'react'
+import { useEffect, useState } from 'react'
 import { Backdrop } from './Backdrop'
-import { useCoverScroll } from './useCoverScroll'
 import './Cover.css'
 
 type Props = {
-  details: RefObject<HTMLElement | null>
+  onEnter: () => void
 }
 
-export function Cover({ details }: Props) {
-  const hint = useCoverScroll(details)
+export function Cover({ onEnter }: Props) {
+  const [hint, setHint] = useState(false)
 
-  function enter() {
-    details.current?.focus({ preventScroll: true })
-    details.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-  }
+  useEffect(() => {
+    let timer: number
+    function checkHint() {
+      clearTimeout(timer)
+      setHint(false)
+      if (window.scrollY <= 2 && !document.hidden) {
+        timer = window.setTimeout(() => setHint(true), 1000)
+      }
+    }
+
+    checkHint()
+    window.addEventListener('scroll', checkHint, { passive: true })
+    document.addEventListener('visibilitychange', checkHint)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('scroll', checkHint)
+      document.removeEventListener('visibilitychange', checkHint)
+    }
+  }, [])
 
   return (
-    <section className="cover" aria-label="婚礼邀请函" onClick={enter}>
+    <section className="cover" aria-label="婚礼邀请函" onClick={onEnter}>
       <Backdrop />
       {hint && (
         <button
@@ -25,7 +39,7 @@ export function Cover({ details }: Props) {
           aria-label="查看下一屏"
           onClick={event => {
             event.stopPropagation()
-            enter()
+            onEnter()
           }}
         >
           <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true">
