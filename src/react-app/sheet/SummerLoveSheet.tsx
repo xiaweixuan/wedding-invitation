@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleGirl from '../assets/sheet/doodle-girl.png'
@@ -88,7 +88,6 @@ export function SummerLoveSheet() {
   const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
   const [lampOn, setLampOn] = useState(false)
-  const envelopeRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -96,55 +95,6 @@ export function SummerLoveSheet() {
     }, 1000)
     return () => window.clearInterval(id)
   }, [targetDate])
-
-  // Scroll-driven envelope reveal: 1) flap opens -> 2) deckled photo card rises out
-  useEffect(() => {
-    const el = envelopeRef.current
-    if (!el) return
-
-    const smoothstep = (x: number) => {
-      const c = Math.min(1, Math.max(0, x))
-      return c * c * (3 - 2 * c)
-    }
-
-    let raf = 0
-    function syncEnvelope() {
-      raf = 0
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (reduced) {
-        el!.style.setProperty('--flap', '1')
-        el!.style.setProperty('--card', '1')
-        el!.dataset.flapOpen = 'true'
-        return
-      }
-
-      const rect = el!.getBoundingClientRect()
-      const vh = window.innerHeight || 800
-      const startTop = vh * 0.76
-      const endTop = vh * 0.16
-      const p = Math.min(1, Math.max(0, (startTop - rect.top) / Math.max(1, startTop - endTop)))
-
-      const flap = smoothstep(p / 0.44)
-      const card = smoothstep((p - 0.36) / 0.54)
-
-      el!.style.setProperty('--flap', flap.toFixed(4))
-      el!.style.setProperty('--card', card.toFixed(4))
-      el!.dataset.flapOpen = flap >= 0.5 ? 'true' : 'false'
-    }
-
-    function onScroll() {
-      if (!raf) raf = requestAnimationFrame(syncEnvelope)
-    }
-
-    syncEnvelope()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-    return () => {
-      if (raf) cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-    }
-  }, [])
 
   // Build calendar cells dynamically from invitation.weddingDateISO (Monday-first week)
   const calendar = useMemo(() => {
@@ -169,19 +119,15 @@ export function SummerLoveSheet() {
 
   return (
     <div className="sl-sheet">
-      {/* 1. Open-Envelope Hero */}
-      <section className="sl-block sl-hero">
-        <div className="sl-envelope-stage">
+      {/* 1. Native-sticky Open-Envelope Hero (zero compositor jitter during scroll hold) */}
+      <section className="sl-hero-track">
+        <div className="sl-block sl-hero sl-hero-sticky">
+          <div className="sl-envelope-stage">
           <p className="sl-welcome-cursive" lang="en">
             welcome to our wedding :)
           </p>
 
-          <div
-            ref={envelopeRef}
-            className="sl-envelope"
-            data-flap-open="false"
-            style={{ '--flap': 0, '--card': 0 } as CSSProperties}
-          >
+          <div className="sl-envelope">
             {/* Organic hand-torn deckled edges for both the handmade paper and the printed photo */}
             <svg width="0" height="0" className="sl-svg-defs" aria-hidden="true">
               <defs>
@@ -255,6 +201,8 @@ export function SummerLoveSheet() {
             happy moment × Me &amp; you
           </span>
         </div>
+        </div>
+        <div className="sl-hero-spacer" aria-hidden="true" />
       </section>
 
       {/* 2. Childhood / Couple Circular Cutouts & Names */}
@@ -293,11 +241,9 @@ export function SummerLoveSheet() {
           aria-hidden="true"
           draggable={false}
         />
-        <p>当你收到这封邀请函时</p>
-        <p>我们已经开始期待着和你的见面</p>
-        <p>人生三万天</p>
-        <p>很感谢在这一天你专为我们来</p>
-        <p>希望这一天也能给你带去奇妙的体验</p>
+        <p>嗨 朋友</p>
+        <p>山海远阔 想邀你一起见证</p>
+        <p>我们携手开启的下一段旅程</p>
         <p className="sl-smile">:)</p>
         <img
           src={doodleGirl}

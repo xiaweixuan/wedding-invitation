@@ -9,7 +9,7 @@
   width: 100%;
   color: var(--ink);
   font-family: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
-  padding: 52px 24px calc(76px + env(safe-area-inset-bottom));
+  padding: 0 24px calc(76px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -18,6 +18,8 @@
 }
 
 .sl-block {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 420px;
   display: flex;
@@ -25,14 +27,68 @@
   align-items: center;
 }
 
-/* 1. Open-Envelope Hero */
-.sl-envelope-stage {
+/* 1. Native-sticky Open-Envelope Hero (zero compositor jitter during scroll hold) */
+.sl-hero-track {
   position: relative;
+  z-index: 1;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 12px;
+}
+
+.sl-hero-sticky {
+  position: sticky;
+  top: 0;
+  width: calc(100% + 48px);
+  max-width: none;
+  margin: 0 -24px;
+  padding: calc(164px + env(safe-area-inset-top)) 24px 8px;
+}
+
+.sl-hero-sticky::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100svh;
+  height: 100dvh;
+  background-color: #f6f5f2;
+  background-image: url('../assets/scene/paper-bg.png');
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sl-hero-spacer {
+  width: 100%;
+  height: 85svh;
+  height: 85dvh;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-hero-spacer {
+    height: 0;
+  }
+  .sl-hero-sticky {
+    position: relative;
+  }
+  .sl-hero-sticky::before {
+    height: 100%;
+  }
+}
+
+.sl-envelope-stage {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0;
 }
 
 .sl-welcome-cursive {
@@ -56,8 +112,6 @@
 }
 
 .sl-envelope {
-  --flap: 0;
-  --card: 0;
   position: relative;
   width: min(88%, 312px);
   aspect-ratio: 1 / 0.96;
@@ -104,7 +158,7 @@
   will-change: transform;
 }
 
-.sl-envelope[data-flap-open='true'] .sl-env-flap {
+.garden-story[data-env-flap-open='true'] .sl-env-flap {
   z-index: 1;
   background-color: #dcdedf;
   background-image:
@@ -368,7 +422,7 @@
 }
 
 .sl-copy-greeting {
-  padding: 28px 0 56px;
+  padding: 44px 0 12px;
 }
 
 .sl-greeting-doodle {
@@ -388,8 +442,8 @@
 }
 
 .sl-greeting-doodle-br {
+  top: -34px;
   right: -14px;
-  bottom: -44px;
   width: 82px;
   transform: rotate(4deg);
 }

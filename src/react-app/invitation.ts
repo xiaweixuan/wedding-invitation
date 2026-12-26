@@ -1,6 +1,8 @@
 import sea from './assets/cover/sea.jpg'
 import bouquet from './assets/cover/bouquet.webp'
 import snowWalk from './assets/cover/snow-walk.webp'
+import avatarGroom from './assets/sheet/avatar-groom.jpg'
+import avatarBride from './assets/sheet/avatar-bride.jpg'
 
 export const invitation = {
   title: 'Wedding Invitation',
@@ -26,8 +28,8 @@ export const invitation = {
   // 模版各处占位照片（后续直接替换为您自己的婚纱照/童年照即可）
   sheetPhotos: {
     envelopeCutout: bouquet,
-    groomChildhood: sea,
-    brideChildhood: snowWalk,
+    groomChildhood: avatarGroom,
+    brideChildhood: avatarBride,
     feature1: bouquet,
     milestoneWide: sea,
     collageLeft: snowWalk,

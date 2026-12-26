@@ -54,9 +54,25 @@ export function GardenScene({ children }: Props) {
       // Panel rise progress (0 when white panel enters bottom edge -> 1 when it fully covers the viewport)
       const panelRaw = Math.min(1, Math.max(0, (scrolled - openTravel - leadTravel) / Math.max(1, vh)))
       const dockRaw = panelRaw * panelRaw * (3 - 2 * panelRaw)
-      // Once the white panel has completely covered the viewport, scroll the title up 1:1 with the panel
       const coverScroll = openTravel + leadTravel + vh
-      const titleScrollOff = Math.max(0, scrolled - coverScroll)
+
+      // Native CSS `position: sticky` on `.sl-hero-sticky` pins the opening screen with zero compositor jitter.
+      // Measure its exact sticky travel distance so envelope open + photo slide finish right as it unsticks.
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const heroTrack = story!.querySelector<HTMLElement>('.sl-hero-track')
+      const heroSticky = story!.querySelector<HTMLElement>('.sl-hero-sticky')
+      const measuredHold =
+        heroTrack && heroSticky ? Math.max(0, heroTrack.offsetHeight - heroSticky.offsetHeight) : 0
+      const envHold = reduced ? 0 : measuredHold
+      const smoothstep = (x: number) => {
+        const c = Math.min(1, Math.max(0, x))
+        return c * c * (3 - 2 * c)
+      }
+      const holdScrolled = Math.max(0, scrolled - coverScroll)
+      const envP = envHold > 0 ? Math.min(1, holdScrolled / envHold) : 1
+      const envFlap = reduced ? 1 : smoothstep(envP / 0.42)
+      const envCard = reduced ? 1 : smoothstep((envP - 0.34) / 0.66)
+      const titleScrollOff = Math.max(0, scrolled - (coverScroll + envHold))
       walkProgressRef.current = walkRaw
 
       const vw = sticky!.clientWidth || window.innerWidth
@@ -71,6 +87,9 @@ export function GardenScene({ children }: Props) {
       story!.style.setProperty('--couple-p', coupleP.toFixed(4))
       story!.style.setProperty('--dock', dockRaw.toFixed(4))
       story!.style.setProperty('--title-scroll', `${titleScrollOff.toFixed(1)}px`)
+      story!.style.setProperty('--flap', envFlap.toFixed(4))
+      story!.style.setProperty('--card', envCard.toFixed(4))
+      story!.dataset.envFlapOpen = envFlap >= 0.5 ? 'true' : 'false'
       sticky!.style.setProperty('--open', openRaw.toFixed(4))
       sticky!.style.setProperty('--walk', walkRaw.toFixed(4))
       sticky!.style.setProperty('--cx', `${cx}px`)
@@ -140,7 +159,18 @@ export function GardenScene({ children }: Props) {
     <section
       ref={storyRef}
       className="garden-story"
-      style={{ '--walk': 0, '--title-p': 0, '--couple-p': 0, '--dock': 0, '--title-scroll': '0px' } as CSSProperties}
+      data-env-flap-open="false"
+      style={
+        {
+          '--walk': 0,
+          '--title-p': 0,
+          '--couple-p': 0,
+          '--dock': 0,
+          '--title-scroll': '0px',
+          '--flap': 0,
+          '--card': 0,
+        } as CSSProperties
+      }
       aria-label="婚礼邀请场景"
     >
       <div
