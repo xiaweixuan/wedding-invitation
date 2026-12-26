@@ -425,6 +425,17 @@ export function SummerLoveSheet() {
           <p>我们决定把往后的春夏秋冬</p>
           <p>交付彼此</p>
         </div>
+
+        <div className="sl-bilingual-quote">
+          <p className="sl-quote-en" lang="en">
+            In the flow of time, love is the only eternity
+          </p>
+        </div>
+
+        <div className="sl-polaroid">
+          <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
+          <SparkleTrioDoodle className="sl-polaroid-sparkles" />
+        </div>
       </section>
 
       {/* 6. Wedding Time: Title, Live Countdown & Monthly Calendar */}
@@ -488,6 +499,7 @@ export function SummerLoveSheet() {
           <span>ng venue</span>
         </div>
         <p className="sl-venue-name">{invitation.venue.name}</p>
+        <p className="sl-venue-address">{invitation.venue.address}</p>
 
         <div className="sl-map-card">
           <div className="sl-map-canvas" aria-hidden="true">
@@ -517,36 +529,22 @@ export function SummerLoveSheet() {
         </div>
       </section>
 
-      {/* 8. Bilingual Script Quote + Polaroid Photo */}
-      <section className="sl-block sl-quote-section">
-        <div className="sl-bilingual-quote">
-          <p className="sl-quote-en" lang="en">
-            In the flow of time, love is the only eternity
-          </p>
-          <p className="sl-quote-zh">在时间的流里，爱是唯一的永恒</p>
-        </div>
-
-        <div className="sl-polaroid">
-          <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
-          <SparkleTrioDoodle className="sl-polaroid-sparkles" />
-        </div>
-      </section>
-
-      {/* 9. Invitation Closing + Red Cursive Line */}
-      <section className="sl-block sl-copy sl-closing-lead">
-        <p>我们带着满满的爱</p>
-        <p>邀请您来与我们一起</p>
-        <p>见证爱，分享爱，记住爱</p>
-        <p className="sl-red-script">我们有的是以后，以后都是我们</p>
-      </section>
-
-      {/* 11. RSVP Form (connected to existing /api/hello backend) */}
+      {/* 8. RSVP Form (connected to existing /api/hello backend) */}
       <section className="sl-block sl-rsvp-section">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+          <span>Welcome</span>
+        </div>
         <AttendanceForm />
       </section>
 
       {/* 13. Closing Poem, Bottom Cutout & Red Footer */}
       <section className="sl-block sl-outro">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+          <span>W</span>
+          <span className="star-i">ı</span>
+          <span>th love</span>
+        </div>
+
         <div className="sl-copy sl-poem">
           <p className="sl-poem-head">最后我们想说</p>
           <p>如果你正好有空</p>
@@ -563,13 +561,17 @@ export function SummerLoveSheet() {
         <div className="sl-bottom-cutout">
           <img src={p.closingCutout} alt="新人留影" draggable={false} />
         </div>
-
-        <p className="sl-footer-red">特别鸣谢您出席 ☺ 制造更快乐的我们</p>
       </section>
 
       {/* 14. Interactive Architectural Ink-Sketch Patio — click the wall lamp to turn on the golden light */}
       <section className="sl-patio-section" aria-label="庭院壁灯互动插画">
         <div className="sl-patio-frame" data-lit={lampOn}>
+          <div className="sl-patio-copy">
+            <p>晚风不止，爱意不息</p>
+            <p>诚邀您来</p>
+            <p>见证我们的婚礼</p>
+          </div>
+
           <img
             src={patioSketch}
             alt="手绘庭院咖啡角插画"

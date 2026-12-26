@@ -15,9 +15,9 @@ export const invitation = {
   dateLabel: '2027年3月27日 星期六',
   lunarLabel: '农历二月二十 12:00',
   venue: {
-    name: '涵碧楼大酒店',
-    address: '请替换为您的婚礼酒店详细地址',
-    mapUrl: 'https://uri.amap.com/search?keyword=%E6%B6%B5%E7%A2%A7%E6%A5%BC%E5%A4%A7%E9%85%92%E5%BA%97',
+    name: '金都花园酒店',
+    address: '河北省沧州市黄骅市金都花园酒店',
+    mapUrl: 'https://surl.amap.com/UaZ58jAL75P',
   },
   milestones: [
     {
