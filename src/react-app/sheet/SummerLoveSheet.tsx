@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleGirl from '../assets/sheet/doodle-girl.png'
+import doodleLift from '../assets/sheet/doodle-lift.png'
+import doodleRunning from '../assets/sheet/doodle-running.png'
+import doodleStudents from '../assets/sheet/doodle-students.png'
 import patioSketch from '../assets/sheet/patio-sketch.png'
 import { invitation } from '../invitation'
 import './SummerLoveSheet.css'
@@ -60,16 +63,6 @@ function SparkleTrioDoodle({ className = '' }: { className?: string }) {
   )
 }
 
-function LookBadge({ title }: { title: string }) {
-  return (
-    <div className="look-header">
-      <span className="look-pill">Look!</span>
-      <h3 className="look-title">{title}</h3>
-      <CornerMusicStars className="look-notes" />
-    </div>
-  )
-}
-
 function getCountdown(targetMs: number) {
   const diff = Math.max(0, targetMs - Date.now())
   const days = Math.floor(diff / 86_400_000)
@@ -88,6 +81,11 @@ export function SummerLoveSheet() {
   const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
   const [lampOn, setLampOn] = useState(false)
+  const [activeStop, setActiveStop] = useState(0)
+  const journeyRef = useRef<HTMLDivElement>(null)
+  const pathRef = useRef<SVGPathElement>(null)
+  const progressPathRef = useRef<SVGPathElement>(null)
+  const runnerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -95,6 +93,61 @@ export function SummerLoveSheet() {
     }, 1000)
     return () => window.clearInterval(id)
   }, [targetDate])
+
+  // Scroll-synced winding-path timeline: running couple glides along the S-curve as the user scrolls
+  useEffect(() => {
+    const journey = journeyRef.current
+    const path = pathRef.current
+    const progressPath = progressPathRef.current
+    const runner = runnerRef.current
+    if (!journey || !path || !progressPath || !runner) return
+
+    const totalLen = path.getTotalLength()
+    progressPath.style.strokeDasharray = `${totalLen}`
+    progressPath.style.strokeDashoffset = `${totalLen}`
+
+    let raf = 0
+    function syncJourney() {
+      raf = 0
+      const rect = journey!.getBoundingClientRect()
+      const vh = window.innerHeight || 800
+      // Couple enters at top of path when journey top reaches 62% of viewport,
+      // and reaches the end when journey bottom reaches 56% of viewport.
+      const startY = vh * 0.62
+      const endY = vh * 0.56
+      const travel = Math.max(1, rect.height + (startY - endY))
+      const raw = (startY - rect.top) / travel
+      const p = Math.min(1, Math.max(0, raw))
+
+      const pt = path!.getPointAtLength(p * totalLen)
+      const xPct = (pt.x / 100) * 100
+      const yPct = (pt.y / 600) * 100
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const hopY = reduced ? 0 : -Math.abs(Math.sin(p * Math.PI * 10)) * 5.5
+      const tilt = reduced ? 0 : Math.sin(p * Math.PI * 10) * 3.8
+
+      runner!.style.left = `${xPct.toFixed(2)}%`
+      runner!.style.top = `${yPct.toFixed(2)}%`
+      runner!.style.transform = `translate3d(-50%, calc(-50% + ${hopY.toFixed(1)}px), 0) rotate(${tilt.toFixed(2)}deg)`
+      progressPath!.style.strokeDashoffset = `${(totalLen * (1 - p)).toFixed(1)}`
+
+      const idx = p < 0.34 ? 0 : p < 0.72 ? 1 : 2
+      setActiveStop(prev => (prev === idx ? prev : idx))
+    }
+
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(syncJourney)
+    }
+
+    syncJourney()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
 
   // Build calendar cells dynamically from invitation.weddingDateISO (Monday-first week)
   const calendar = useMemo(() => {
@@ -263,29 +316,100 @@ export function SummerLoveSheet() {
         </div>
       </section>
 
-      {/* 5. Relationship Milestone Timeline & Photo Collage */}
+      {/* 5. Scroll-Synced Winding-Path Relationship Timeline & Photo Collage */}
       <section className="sl-block sl-timeline">
-        {invitation.milestones.slice(0, 2).map(m => (
-          <div key={m.date} className="sl-milestone">
-            <p className="sl-milestone-date">
-              {m.date} <span>{m.stage}</span>
-            </p>
-            <p className="sl-milestone-note">&lt;{m.note}&gt;</p>
-          </div>
-        ))}
-
-        <div className="sl-photo-frame landscape sl-timeline-photo">
-          <img src={p.milestoneWide} alt="相恋纪念" draggable={false} />
+        <div className="sl-display-word sl-stories-title" lang="en">
+          <span>Our stor</span>
+          <span className="star-i">ı</span>
+          <span>es</span>
         </div>
 
-        {invitation.milestones.slice(2).map(m => (
-          <div key={m.date} className="sl-milestone">
-            <p className="sl-milestone-date">
-              {m.date} <span>{m.stage}</span>
-            </p>
-            <p className="sl-milestone-note">&lt;{m.note}&gt;</p>
+        <div className="sl-stories-intro">
+          <p>人的一生会遇到2920万人</p>
+          <p>而我们在0.00487的概率下</p>
+          <p>跨越一切，在此相遇</p>
+        </div>
+
+        <div ref={journeyRef} className="sl-journey">
+          {/* Left rail: winding hand-drawn S-curve path with the hand-holding couple running along it */}
+          <div className="sl-journey-rail" aria-hidden="true">
+            <svg
+              className="sl-journey-svg"
+              viewBox="0 0 100 600"
+              preserveAspectRatio="none"
+            >
+              <path
+                ref={pathRef}
+                className="sl-journey-path-base"
+                d="M 52 38 C 82 118, 22 186, 52 296 C 82 406, 22 480, 52 562"
+                fill="none"
+              />
+              <path
+                ref={progressPathRef}
+                className="sl-journey-path-progress"
+                d="M 52 38 C 82 118, 22 186, 52 296 C 82 406, 22 480, 52 562"
+                fill="none"
+              />
+              <circle
+                cx="58"
+                cy="74"
+                r="4.2"
+                className={`sl-journey-node ${activeStop >= 0 ? 'reached' : ''}`}
+              />
+              <circle
+                cx="52"
+                cy="296"
+                r="4.2"
+                className={`sl-journey-node ${activeStop >= 1 ? 'reached' : ''}`}
+              />
+              <circle
+                cx="48"
+                cy="524"
+                r="4.2"
+                className={`sl-journey-node ${activeStop >= 2 ? 'reached' : ''}`}
+              />
+            </svg>
+            <div ref={runnerRef} className="sl-journey-runner">
+              <img
+                src={doodleStudents}
+                alt=""
+                className="sl-runner-sprite"
+                data-active={activeStop === 0 ? 'true' : 'false'}
+                draggable={false}
+              />
+              <img
+                src={doodleRunning}
+                alt=""
+                className="sl-runner-sprite"
+                data-active={activeStop === 1 ? 'true' : 'false'}
+                draggable={false}
+              />
+              <img
+                src={doodleLift}
+                alt=""
+                className="sl-runner-sprite sl-runner-lift"
+                data-active={activeStop === 2 ? 'true' : 'false'}
+                draggable={false}
+              />
+            </div>
           </div>
-        ))}
+
+          {/* Right column: 3 milestone chapters (相识 / 相恋 / 订婚) */}
+          <div className="sl-journey-stops">
+            {invitation.milestones.map((m, idx) => (
+              <article
+                key={m.date}
+                className="sl-journey-stop"
+                data-active={activeStop === idx ? 'true' : 'false'}
+                data-reached={activeStop >= idx ? 'true' : 'false'}
+              >
+                <p className="sl-stop-date">{m.date}</p>
+                <h3 className="sl-stop-stage">{m.stage}</h3>
+                <p className="sl-stop-note">{m.note}</p>
+              </article>
+            ))}
+          </div>
+        </div>
 
         <div className="sl-staggered-vertical">
           <div className="sl-photo-frame tall left">
@@ -295,79 +419,23 @@ export function SummerLoveSheet() {
             <img src={p.collageRight} alt="合影右" draggable={false} />
           </div>
         </div>
-      </section>
 
-      {/* 6. Heartfelt Message Block 1 */}
-      <section className="sl-block sl-copy">
-        <p>这世界这么多人</p>
-        <p>两个人相识到相爱的概率很小很小</p>
-        <p>这真的是一件很美妙的事情</p>
-        <p>和你相处的这些时光里平淡却又泛着光</p>
-        <p>谢谢你用最大的耐心包容我的小脾气</p>
-        <p>不说来日方长</p>
-        <p>只觉此刻便是最好</p>
-      </section>
-
-      {/* 7. Photo 4 + Bilingual Script Quote + Polaroid Photo 5 */}
-      <section className="sl-block sl-quote-section">
-        <div className="sl-photo-frame portrait">
-          <img src={p.feature4} alt="婚礼记录" draggable={false} />
-        </div>
-
-        <div className="sl-bilingual-quote">
-          <p className="sl-quote-en" lang="en">
-            In the flow of time, love is the only eternity
-          </p>
-          <p className="sl-quote-zh">在时间的流里，爱是唯一的永恒</p>
-        </div>
-
-        <div className="sl-polaroid">
-          <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
-          <SparkleTrioDoodle className="sl-polaroid-sparkles" />
+        <div className="sl-stories-outro">
+          <p>走过很多个寻常日子</p>
+          <p>我们决定把往后的春夏秋冬</p>
+          <p>交付彼此</p>
         </div>
       </section>
 
-      {/* 8. Heartfelt Message Block 2 + Staggered Horizontal Couple Photos */}
-      <section className="sl-block sl-story-pair">
-        <div className="sl-copy">
-          <p>我们各自做自己，也一起做“我们”</p>
-          <p>如果哪天不那么浪漫</p>
-          <p>就先吃点东西，再接着浪漫</p>
-          <p>而我也答应你</p>
-          <p>在漫长的日子里，一起走</p>
-        </div>
-
-        <div className="sl-staggered-horizontal">
-          <div className="sl-sh-row top">
-            <div className="sl-photo-frame mini-wide">
-              <img src={p.staggeredTop} alt="日常瞬间" draggable={false} />
-            </div>
-            <RedBowDoodle className="sl-sh-bow" />
-          </div>
-
-          <div className="sl-sh-row bottom">
-            <ThreeStarsDoodle className="sl-sh-stars" />
-            <div className="sl-photo-frame mini-wide">
-              <img src={p.staggeredBottom} alt="甜蜜瞬间" draggable={false} />
-              <span className="sl-welcome-corner" lang="en">
-                welcome to our wedding :)
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. Invitation Closing + Red Cursive Line */}
-      <section className="sl-block sl-copy sl-closing-lead">
-        <p>我们带着满满的爱</p>
-        <p>邀请您来与我们一起</p>
-        <p>见证爱，分享爱，记住爱</p>
-        <p className="sl-red-script">我们有的是以后，以后都是我们</p>
-      </section>
-
-      {/* 10. Wedding Date: Live Countdown & Monthly Calendar */}
+      {/* 6. Wedding Time: Title, Live Countdown & Monthly Calendar */}
       <section className="sl-block sl-date-section">
-        <LookBadge title="婚礼日期" />
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+          <span>Wedd</span>
+          <span className="star-i">ı</span>
+          <span>ng t</span>
+          <span className="star-i">ı</span>
+          <span>me</span>
+        </div>
 
         <div className="sl-countdown" aria-label="婚礼倒计时">
           {[
@@ -410,15 +478,15 @@ export function SummerLoveSheet() {
           <p className="sl-cal-sub">{invitation.dateLabel}</p>
           <p className="sl-cal-lunar">{invitation.lunarLabel}</p>
         </div>
-
-        <div className="sl-photo-frame landscape sl-date-photo">
-          <img src={p.dateWide} alt="婚礼预告" draggable={false} />
-        </div>
       </section>
 
-      {/* 11. Wedding Venue & Map Card */}
+      {/* 7. Wedding Venue & Map Card */}
       <section className="sl-block sl-venue-section">
-        <LookBadge title="婚礼地点" />
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+          <span>Wedd</span>
+          <span className="star-i">ı</span>
+          <span>ng venue</span>
+        </div>
         <p className="sl-venue-name">{invitation.venue.name}</p>
 
         <div className="sl-map-card">
@@ -447,13 +515,32 @@ export function SummerLoveSheet() {
             </a>
           </div>
         </div>
+      </section>
 
-        <div className="sl-photo-frame landscape sl-venue-photo">
-          <img src={p.venueWide} alt="场地留影" draggable={false} />
+      {/* 8. Bilingual Script Quote + Polaroid Photo */}
+      <section className="sl-block sl-quote-section">
+        <div className="sl-bilingual-quote">
+          <p className="sl-quote-en" lang="en">
+            In the flow of time, love is the only eternity
+          </p>
+          <p className="sl-quote-zh">在时间的流里，爱是唯一的永恒</p>
+        </div>
+
+        <div className="sl-polaroid">
+          <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
+          <SparkleTrioDoodle className="sl-polaroid-sparkles" />
         </div>
       </section>
 
-      {/* 12. RSVP Form (connected to existing /api/hello backend) */}
+      {/* 9. Invitation Closing + Red Cursive Line */}
+      <section className="sl-block sl-copy sl-closing-lead">
+        <p>我们带着满满的爱</p>
+        <p>邀请您来与我们一起</p>
+        <p>见证爱，分享爱，记住爱</p>
+        <p className="sl-red-script">我们有的是以后，以后都是我们</p>
+      </section>
+
+      {/* 11. RSVP Form (connected to existing /api/hello backend) */}
       <section className="sl-block sl-rsvp-section">
         <AttendanceForm />
       </section>
