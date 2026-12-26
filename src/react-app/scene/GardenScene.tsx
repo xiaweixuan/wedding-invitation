@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import gardenCourtyard from '../assets/scene/garden-courtyard.jpg'
 import { Cover } from '../cover/Cover'
 import { invitation } from '../invitation'
-import { FloralEnvelope } from './FloralEnvelope'
+import { GalleryCorridor } from './GalleryCorridor'
 import './GardenScene.css'
 
 type Props = {
@@ -16,7 +15,9 @@ export function GardenScene({ children }: Props) {
   const storyRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const openSpacerRef = useRef<HTMLDivElement>(null)
+  const walkSpacerRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
+  const walkProgressRef = useRef(0)
   const [inView, setInView] = useState(false)
   const [musicPlaying, setMusicPlaying] = useState(true)
 
@@ -24,7 +25,8 @@ export function GardenScene({ children }: Props) {
     const story = storyRef.current
     const sticky = stickyRef.current
     const openSpacer = openSpacerRef.current
-    if (!story || !sticky || !openSpacer) return
+    const walkSpacer = walkSpacerRef.current
+    if (!story || !sticky || !openSpacer || !walkSpacer) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -40,20 +42,37 @@ export function GardenScene({ children }: Props) {
       const rect = story!.getBoundingClientRect()
       const scrolled = Math.max(0, -rect.top)
       const openTravel = Math.max(1, openSpacer!.offsetHeight)
+      const leadTravel = walkSpacer!.offsetHeight
+      const vh = sticky!.clientHeight || window.innerHeight
+      // Video scrubs continuously while entering AND while the white panel rises simultaneously
+      const walkTravel = Math.max(1, leadTravel + vh * 0.92)
+
       const openRaw = Math.min(1, scrolled / openTravel)
-      const dollyTravel = Math.max(1, window.innerHeight * 0.62)
-      const dollyRaw = Math.min(1, Math.max(0, (scrolled - openTravel) / dollyTravel))
+      const walkRaw = Math.min(1, Math.max(0, (scrolled - openTravel) / walkTravel))
+      const titleP = Math.min(1, Math.max(0, (walkRaw - 0.06) / 0.28))
+      const coupleP = Math.min(1, Math.max(0, (walkRaw - 0.16) / 0.28))
+      // Panel rise progress (0 when white panel enters bottom edge -> 1 when it fully covers the viewport)
+      const panelRaw = Math.min(1, Math.max(0, (scrolled - openTravel - leadTravel) / Math.max(1, vh)))
+      const dockRaw = panelRaw * panelRaw * (3 - 2 * panelRaw)
+      // Once the white panel has completely covered the viewport, scroll the title up 1:1 with the panel
+      const coverScroll = openTravel + leadTravel + vh
+      const titleScrollOff = Math.max(0, scrolled - coverScroll)
+      walkProgressRef.current = walkRaw
 
       const vw = sticky!.clientWidth || window.innerWidth
-      const vh = sticky!.clientHeight || window.innerHeight
       const cx = vw - PORTAL_INSET - PORTAL_RADIUS
       const cy = vh - PORTAL_INSET - PORTAL_RADIUS
       const maxR = Math.hypot(cx, cy) + 24
       const easedOpen = Math.pow(openRaw, 1.32)
       const radius = PORTAL_RADIUS + (maxR - PORTAL_RADIUS) * easedOpen
 
+      story!.style.setProperty('--walk', walkRaw.toFixed(4))
+      story!.style.setProperty('--title-p', titleP.toFixed(4))
+      story!.style.setProperty('--couple-p', coupleP.toFixed(4))
+      story!.style.setProperty('--dock', dockRaw.toFixed(4))
+      story!.style.setProperty('--title-scroll', `${titleScrollOff.toFixed(1)}px`)
       sticky!.style.setProperty('--open', openRaw.toFixed(4))
-      sticky!.style.setProperty('--p', dollyRaw.toFixed(4))
+      sticky!.style.setProperty('--walk', walkRaw.toFixed(4))
       sticky!.style.setProperty('--cx', `${cx}px`)
       sticky!.style.setProperty('--cy', `${cy}px`)
       sticky!.style.setProperty('--r', `${radius.toFixed(1)}px`)
@@ -94,7 +113,7 @@ export function GardenScene({ children }: Props) {
     setMusicPlaying(playing => !playing)
   }
 
-  function openGarden() {
+  function openGallery() {
     const story = storyRef.current
     const openSpacer = openSpacerRef.current
     if (!story || !openSpacer) return
@@ -121,6 +140,7 @@ export function GardenScene({ children }: Props) {
     <section
       ref={storyRef}
       className="garden-story"
+      style={{ '--walk': 0, '--title-p': 0, '--couple-p': 0, '--dock': 0, '--title-scroll': '0px' } as CSSProperties}
       aria-label="婚礼邀请场景"
     >
       <div
@@ -129,7 +149,7 @@ export function GardenScene({ children }: Props) {
         style={
           {
             '--open': 0,
-            '--p': 0,
+            '--walk': 0,
             '--cx': `calc(100% - ${PORTAL_INSET + PORTAL_RADIUS}px)`,
             '--cy': `calc(100% - ${PORTAL_INSET + PORTAL_RADIUS}px)`,
             '--r': `${PORTAL_RADIUS}px`,
@@ -140,38 +160,14 @@ export function GardenScene({ children }: Props) {
       >
         {/* Layer 1: Cover */}
         <div className="cover-layer">
-          <Cover onEnter={openGarden} />
+          <Cover onEnter={openGallery} />
         </div>
 
-        {/* Layer 2: Garden scene revealed through expanding circular portal */}
+        {/* Layer 2: 3D sunlit arched gallery corridor revealed through expanding circular portal */}
         <div className="garden-layer" aria-hidden="true">
-          <div className="garden-ambient">
-            <img src={gardenCourtyard} alt="" draggable={false} />
-          </div>
-
-          <div className="garden-stage">
-            <div className="garden-backdrop">
-              <img
-                src={gardenCourtyard}
-                alt=""
-                draggable={false}
-                className="garden-photo"
-              />
-              <div className="garden-sunlight" />
-              <div className="garden-veil" />
-            </div>
-
-            <div className="garden-bottom-fade" />
-
-            <div className="garden-petals">
-              <span className="petal p1" />
-              <span className="petal p2" />
-              <span className="petal p3" />
-              <span className="petal p4" />
-              <span className="petal p5" />
-              <span className="petal p6" />
-              <span className="petal p7" />
-            </div>
+          <div className="gallery-frame">
+            <GalleryCorridor progressRef={walkProgressRef} active={inView} />
+            <div className="garden-veil" />
           </div>
         </div>
 
@@ -207,22 +203,26 @@ export function GardenScene({ children }: Props) {
         )}
       </div>
 
-      {/* Scroll runway for expanding the bottom-right circular portal to full screen */}
+      {/* Stage 1: Scroll travel for expanding the bottom-right circular portal to full screen */}
       <div ref={openSpacerRef} className="open-spacer" aria-hidden="true" />
 
-      {/* Rising white invitation panel with transparent-to-white top gradient */}
-      <div className="garden-sheet">
-        <div className="sheet-hero">
-          <p className="sheet-script" lang="en">
-            {invitation.title}
-          </p>
-          <FloralEnvelope className="sheet-envelope" />
-        </div>
+      {/* Stage 2: Scroll travel for walking forward all the way down the 3D arched corridor */}
+      <div ref={walkSpacerRef} className="walk-spacer" aria-hidden="true" />
 
+      {/* Stage 3: Rising solid white invitation panel */}
+      <div className="garden-sheet">
         <div className="sheet-body">
           {children}
         </div>
       </div>
+
+      {/* Pinned top title overlay: fades in during video scroll and stays above the white panel */}
+      <header className="video-title-overlay">
+        <p className="video-script" lang="en">
+          {invitation.title}
+        </p>
+        <h2 className="video-couple">{invitation.couple}</h2>
+      </header>
     </section>
   )
 }
