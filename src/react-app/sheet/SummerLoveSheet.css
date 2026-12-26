@@ -36,7 +36,7 @@
 }
 
 .sl-welcome-cursive {
-  margin: 0 0 -14px;
+  margin: 0 0 62px;
   align-self: flex-end;
   padding-right: 10px;
   font-family: 'Caveat', cursive;
@@ -48,83 +48,195 @@
   z-index: 4;
 }
 
-.sl-envelope {
-  position: relative;
-  width: min(88%, 310px);
-  aspect-ratio: 1 / 0.96;
-  margin-top: 14px;
+.sl-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
+.sl-envelope {
+  --flap: 0;
+  --card: 0;
+  position: relative;
+  width: min(88%, 312px);
+  aspect-ratio: 1 / 0.96;
+  margin-top: 14px;
+  perspective: 960px;
+  filter: drop-shadow(0 2px 4px rgb(48 42 36 / 13%));
+}
+
+.sl-env-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58%;
+  border-radius: 2px;
+  background-color: #d4d7da;
+  background-image:
+    linear-gradient(180deg, rgb(58 52 46 / 18%) 0%, rgb(58 52 46 / 4%) 26%, transparent 100%),
+    url('../assets/scene/paper-bg.png');
+  background-size: 100% 100%, 260px auto;
+  background-blend-mode: multiply;
+  box-shadow: inset 0 3px 6px rgb(42 36 30 / 12%);
+  z-index: 1;
+}
+
+/* 3D hinged textured triangular flap with tight paper-edge shadow */
 .sl-env-flap {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  top: 42%;
   height: 44%;
-  background: #e9ebec;
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 6%));
+  background-color: #e4e6e8;
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 38%) 0%, rgb(198 202 206 / 22%) 100%),
+    url('../assets/scene/paper-bg.png');
+  background-size: 100% 100%, 260px auto;
+  background-blend-mode: multiply;
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: center top;
+  transform: rotateX(calc(var(--flap, 0) * 180deg));
+  filter: drop-shadow(0 1.5px 2.5px rgb(42 36 30 / 16%));
+  z-index: 5;
+  will-change: transform;
+}
+
+.sl-envelope[data-flap-open='true'] .sl-env-flap {
   z-index: 1;
+  background-color: #dcdedf;
+  background-image:
+    linear-gradient(0deg, rgb(255 255 255 / 32%) 0%, rgb(132 126 118 / 16%) 100%),
+    url('../assets/scene/paper-bg.png');
+  filter: drop-shadow(0 -1px 2px rgb(42 36 30 / 8%));
+}
+
+/* Clipping container so deckle-edge photo card emerges cleanly out of the envelope pocket */
+.sl-env-well {
+  position: absolute;
+  top: -22%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Tight paper-contact shadow wrapper around the deckle-edge hand-torn letter paper */
+.sl-env-card-wrap {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 2%;
+  height: 86%;
+  z-index: 1;
+  filter: drop-shadow(0 1.5px 3px rgb(48 40 32 / 12%));
+  opacity: var(--card, 0);
+  transform:
+    translate3d(0, calc((1 - var(--card, 0)) * 84%), 0)
+    rotate(-1deg);
+  will-change: transform, opacity;
 }
 
 .sl-env-card {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 22%;
-  height: 56%;
-  background: #f8f9fa;
-  border-radius: 3px;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
-  padding: 14px 12px;
-  font-family: 'Caveat', cursive;
-  font-size: 16px;
-  line-height: 1.3;
-  color: #7c93ad;
-  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background-color: #fbf9f4;
+  background-image:
+    radial-gradient(ellipse at 25% 20%, rgb(255 255 255 / 70%), transparent 60%),
+    linear-gradient(155deg, rgb(255 255 255 / 45%) 0%, rgb(228 220 206 / 28%) 100%),
+    url('../assets/scene/paper-bg.png');
+  background-size: 100% 100%, 100% 100%, 240px auto;
+  background-blend-mode: normal, multiply, multiply;
+  clip-path: url(#deckledCardClip);
+  padding: 13px 13px 16px;
 }
 
-.sl-env-cutout {
-  position: absolute;
-  left: 50%;
-  top: 8%;
-  width: 54%;
-  height: 82%;
-  transform: translateX(-50%);
-  z-index: 3;
-  padding: 5px;
-  background: #ffffff;
-  border-radius: 120px 120px 14px 14px;
-  box-shadow: 0 10px 24px rgb(43 39 36 / 16%);
+.sl-env-card-photo-frame {
+  width: 100%;
+  height: 100%;
+  clip-path: url(#deckledPhotoClip);
   overflow: hidden;
+  background: #ece8e0;
 }
 
-.sl-env-cutout img {
+.sl-env-card-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 116px 116px 10px 10px;
+  object-position: center 22%;
   display: block;
 }
 
+/* Realistic 3-flap folded front pocket with tight crease lines */
 .sl-env-pocket {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 58%;
-  background: linear-gradient(180deg, #e5e7e8 0%, #dcdfe1 100%);
-  clip-path: polygon(0 0, 50% 30%, 100% 0, 100% 100%, 0 100%);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 10%);
   z-index: 4;
   pointer-events: none;
+}
+
+.sl-env-side-left,
+.sl-env-side-right,
+.sl-env-bottom-flap {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%, 260px auto;
+  background-blend-mode: multiply;
+}
+
+.sl-env-side-left {
+  background-color: #e3e5e8;
+  background-image:
+    linear-gradient(115deg, rgb(255 255 255 / 38%) 0%, rgb(172 176 180 / 20%) 100%),
+    url('../assets/scene/paper-bg.png');
+  clip-path: polygon(0 0, 52% 48%, 0 100%);
+}
+
+.sl-env-side-right {
+  background-color: #dfe2e5;
+  background-image:
+    linear-gradient(245deg, rgb(255 255 255 / 28%) 0%, rgb(158 162 166 / 24%) 100%),
+    url('../assets/scene/paper-bg.png');
+  clip-path: polygon(100% 0, 48% 48%, 100% 100%);
+}
+
+.sl-env-bottom-wrap {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 -1px 1.5px rgb(42 36 30 / 18%));
+}
+
+.sl-env-bottom-flap {
+  background-color: #e8eaec;
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 42%) 0%, rgb(192 196 200 / 24%) 100%),
+    url('../assets/scene/paper-bg.png');
+  clip-path: polygon(0 100%, 45% 36%, 50% 31%, 55% 36%, 100% 100%);
+  border-radius: 0 0 2px 2px;
+}
+
+.sl-env-creases {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
 .env-star {
   position: absolute;
   font-size: 11px;
-  color: #55595e;
-  opacity: 0.65;
+  color: #b59254;
+  text-shadow: 0 1px 1px rgb(255 255 255 / 60%);
+  opacity: 0.85;
+  z-index: 2;
 }
 .env-star.s1 { left: 12%; top: 38%; }
 .env-star.s2 { left: 20%; bottom: 18%; font-size: 9px; }
@@ -241,6 +353,7 @@
 
 /* 3. Centered Heartfelt Copy Blocks */
 .sl-copy {
+  position: relative;
   text-align: center;
   font-size: 14.5px;
   line-height: 2.25;
@@ -249,7 +362,36 @@
 }
 
 .sl-copy p {
+  position: relative;
+  z-index: 2;
   margin: 0;
+}
+
+.sl-copy-greeting {
+  padding: 28px 0 56px;
+}
+
+.sl-greeting-doodle {
+  position: absolute;
+  height: auto;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgb(43 39 36 / 10%));
+}
+
+.sl-greeting-doodle-tl {
+  top: -36px;
+  left: -14px;
+  width: 78px;
+  transform: rotate(-5deg);
+}
+
+.sl-greeting-doodle-br {
+  right: -14px;
+  bottom: -44px;
+  width: 82px;
+  transform: rotate(4deg);
 }
 
 .sl-smile {

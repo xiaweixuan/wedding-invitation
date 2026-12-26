@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
+import doodleBoy from '../assets/sheet/doodle-boy.png'
+import doodleGirl from '../assets/sheet/doodle-girl.png'
 import patioSketch from '../assets/sheet/patio-sketch.png'
 import { invitation } from '../invitation'
 import './SummerLoveSheet.css'
@@ -86,6 +88,7 @@ export function SummerLoveSheet() {
   const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
   const [lampOn, setLampOn] = useState(false)
+  const envelopeRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -93,6 +96,55 @@ export function SummerLoveSheet() {
     }, 1000)
     return () => window.clearInterval(id)
   }, [targetDate])
+
+  // Scroll-driven envelope reveal: 1) flap opens -> 2) deckled photo card rises out
+  useEffect(() => {
+    const el = envelopeRef.current
+    if (!el) return
+
+    const smoothstep = (x: number) => {
+      const c = Math.min(1, Math.max(0, x))
+      return c * c * (3 - 2 * c)
+    }
+
+    let raf = 0
+    function syncEnvelope() {
+      raf = 0
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (reduced) {
+        el!.style.setProperty('--flap', '1')
+        el!.style.setProperty('--card', '1')
+        el!.dataset.flapOpen = 'true'
+        return
+      }
+
+      const rect = el!.getBoundingClientRect()
+      const vh = window.innerHeight || 800
+      const startTop = vh * 0.76
+      const endTop = vh * 0.16
+      const p = Math.min(1, Math.max(0, (startTop - rect.top) / Math.max(1, startTop - endTop)))
+
+      const flap = smoothstep(p / 0.44)
+      const card = smoothstep((p - 0.36) / 0.54)
+
+      el!.style.setProperty('--flap', flap.toFixed(4))
+      el!.style.setProperty('--card', card.toFixed(4))
+      el!.dataset.flapOpen = flap >= 0.5 ? 'true' : 'false'
+    }
+
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(syncEnvelope)
+    }
+
+    syncEnvelope()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
 
   // Build calendar cells dynamically from invitation.weddingDateISO (Monday-first week)
   const calendar = useMemo(() => {
@@ -124,15 +176,67 @@ export function SummerLoveSheet() {
             welcome to our wedding :)
           </p>
 
-          <div className="sl-envelope">
+          <div
+            ref={envelopeRef}
+            className="sl-envelope"
+            data-flap-open="false"
+            style={{ '--flap': 0, '--card': 0 } as CSSProperties}
+          >
+            {/* Organic hand-torn deckled edges for both the handmade paper and the printed photo */}
+            <svg width="0" height="0" className="sl-svg-defs" aria-hidden="true">
+              <defs>
+                <clipPath id="deckledCardClip" clipPathUnits="objectBoundingBox">
+                  <path d="M0.028 0.032 Q0.034 0.015 0.064 0.019 L0.105 0.014 L0.132 0.022 L0.168 0.013 L0.206 0.021 L0.244 0.014 L0.278 0.019 L0.314 0.012 L0.352 0.022 L0.394 0.015 L0.432 0.021 L0.468 0.013 L0.512 0.022 L0.556 0.014 L0.598 0.021 L0.642 0.013 L0.684 0.022 L0.728 0.015 L0.772 0.021 L0.816 0.014 L0.858 0.022 L0.902 0.016 L0.946 0.021 Q0.976 0.018 0.981 0.046 L0.989 0.11 L0.981 0.175 L0.991 0.248 L0.982 0.325 L0.992 0.408 L0.983 0.492 L0.992 0.578 L0.982 0.665 L0.991 0.752 L0.982 0.842 L0.989 0.928 Q0.984 0.974 0.946 0.978 L0.865 0.984 L0.782 0.976 L0.695 0.986 L0.608 0.977 L0.518 0.986 L0.428 0.976 L0.338 0.985 L0.246 0.976 L0.155 0.984 L0.064 0.977 Q0.022 0.975 0.018 0.932 L0.011 0.845 L0.02 0.756 L0.01 0.668 L0.019 0.58 L0.009 0.492 L0.019 0.404 L0.011 0.318 L0.02 0.232 L0.012 0.146 L0.021 0.072 Z" />
+                </clipPath>
+                <clipPath id="deckledPhotoClip" clipPathUnits="objectBoundingBox">
+                  <path d="M0.018 0.078 Q0.016 0.024 0.062 0.018 L0.118 0.012 L0.174 0.02 L0.235 0.011 L0.296 0.018 L0.362 0.012 L0.428 0.019 L0.496 0.011 L0.562 0.018 L0.628 0.012 L0.695 0.02 L0.762 0.012 L0.826 0.018 L0.888 0.013 L0.938 0.02 Q0.98 0.026 0.982 0.076 L0.988 0.165 L0.978 0.258 L0.99 0.355 L0.979 0.455 L0.989 0.558 L0.978 0.662 L0.988 0.768 L0.979 0.872 L0.984 0.955 Q0.98 0.988 0.942 0.988 L0.855 0.992 L0.758 0.984 L0.658 0.992 L0.556 0.985 L0.452 0.992 L0.348 0.984 L0.244 0.992 L0.142 0.985 L0.056 0.989 Q0.018 0.986 0.016 0.948 L0.01 0.852 L0.021 0.748 L0.011 0.642 L0.022 0.538 L0.01 0.432 L0.021 0.328 L0.011 0.226 L0.02 0.132 Z" />
+                </clipPath>
+              </defs>
+            </svg>
+
+            <div className="sl-env-back" aria-hidden="true" />
             <div className="sl-env-flap" aria-hidden="true" />
-            <div className="sl-env-card" aria-hidden="true">
-              <span>In this gentle world, every moment leads to you</span>
+            <div className="sl-env-well">
+              <div className="sl-env-card-wrap">
+                <div className="sl-env-card">
+                  <div className="sl-env-card-photo-frame">
+                    <img
+                      src={p.envelopeCutout}
+                      alt="新人合影"
+                      className="sl-env-card-photo"
+                      draggable={false}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="sl-env-cutout">
-              <img src={p.envelopeCutout} alt="新人合影" draggable={false} />
-            </div>
+            {/* Realistic 3-layer folded front envelope pocket with side & bottom flaps */}
             <div className="sl-env-pocket" aria-hidden="true">
+              <div className="sl-env-side-left" />
+              <div className="sl-env-side-right" />
+              <div className="sl-env-bottom-wrap">
+                <div className="sl-env-bottom-flap" />
+              </div>
+              <svg
+                className="sl-env-creases"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                <polyline
+                  points="0,100 45,36 50,31 55,36 100,100"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.62)"
+                  strokeWidth="0.65"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <polyline
+                  points="0,0 45,36 50,31 55,36 100,0"
+                  fill="none"
+                  stroke="rgba(96,88,80,0.16)"
+                  strokeWidth="0.7"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
               <span className="env-star s1">★</span>
               <span className="env-star s2">✦</span>
               <span className="env-star s3">★</span>
@@ -180,14 +284,28 @@ export function SummerLoveSheet() {
         </div>
       </section>
 
-      {/* 3. Opening Greeting Copy */}
-      <section className="sl-block sl-copy">
+      {/* 3. Opening Greeting Copy with hand-drawn couple stickers */}
+      <section className="sl-block sl-copy sl-copy-greeting">
+        <img
+          src={doodleBoy}
+          alt=""
+          className="sl-greeting-doodle sl-greeting-doodle-tl"
+          aria-hidden="true"
+          draggable={false}
+        />
         <p>当你收到这封邀请函时</p>
         <p>我们已经开始期待着和你的见面</p>
         <p>人生三万天</p>
         <p>很感谢在这一天你专为我们来</p>
         <p>希望这一天也能给你带去奇妙的体验</p>
         <p className="sl-smile">:)</p>
+        <img
+          src={doodleGirl}
+          alt=""
+          className="sl-greeting-doodle sl-greeting-doodle-br"
+          aria-hidden="true"
+          draggable={false}
+        />
       </section>
 
       {/* 4. Photo 1 + Corner Star & Music Doodles */}
