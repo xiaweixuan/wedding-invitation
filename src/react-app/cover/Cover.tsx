@@ -16,10 +16,18 @@ export function Cover({ details }: Props) {
   }
 
   return (
-    <section className="cover" aria-label="婚礼邀请函">
+    <section className="cover" aria-label="婚礼邀请函" onClick={enter}>
       <Backdrop />
       {hint && (
-        <button className="continue" aria-label="查看下一屏" onClick={enter}>
+        <button
+          type="button"
+          className="continue"
+          aria-label="查看下一屏"
+          onClick={event => {
+            event.stopPropagation()
+            enter()
+          }}
+        >
           <svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true">
             <path d="M1.5 2 9 10l7.5-8" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

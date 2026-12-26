@@ -1,8 +1,8 @@
 #root { width: 100%; }
-.attendance { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; }
-.attendance h1 { font-size: clamp(28px, 6vw, 44px); margin: 0; letter-spacing: -0.04em; }
-.attendance .intro { color: #686868; text-align: center; margin: 16px 0 32px; }
-.attendance-card { width: 100%; max-width: 520px; border: 1px solid #e7e3dd; border-radius: 24px; background: white; padding: 32px; box-shadow: 0 16px 48px #24242408; }
+.attendance { min-height: 82svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 20px calc(72px + env(safe-area-inset-bottom)); }
+.attendance h1 { font-size: clamp(26px, 6vw, 38px); margin: 0; letter-spacing: -0.02em; color: #242424; }
+.attendance .intro { color: #686868; text-align: center; margin: 14px 0 28px; }
+.attendance-card { width: 100%; max-width: 460px; border: 1px solid #eae6e1; border-radius: 24px; background: #ffffff; padding: 32px; box-shadow: 0 16px 48px rgb(36 36 36 / 6%); }
 .attendance-card h2 { font-size: 20px; margin: 0 0 24px; }
 .attendance-form { display: grid; gap: 20px; }
 .attendance-card label { font-size: 14px; font-weight: 600; }
@@ -15,5 +15,5 @@
 .form-status.success { color: #167046; }
 @media (max-width: 480px) { .attendance-card { padding: 24px; } }
 
-.details:focus { outline: none; }
+.details:focus, .attendance:focus { outline: none; }
 html { scrollbar-width: none; }

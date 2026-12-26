@@ -11,6 +11,7 @@
   overflow: hidden;
   background: #242728;
   color: white;
+  cursor: pointer;
 }
 
 .backdrop, .backdrop > div {
