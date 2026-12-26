@@ -14,13 +14,7 @@
   flex-direction: column;
   align-items: center;
   gap: 56px;
-  /* Subtle warm handmade paper grain */
-  background-color: var(--paper);
-  background-image:
-    radial-gradient(rgb(138 118 94 / 7%) 1px, transparent 0),
-    radial-gradient(rgb(166 142 114 / 5%) 1px, transparent 0);
-  background-size: 26px 26px, 41px 41px;
-  background-position: 0 0, 13px 17px;
+  background: transparent;
 }
 
 .sl-block {
@@ -31,51 +25,7 @@
   align-items: center;
 }
 
-/* 1. Top Calligraphy Header & Open-Envelope Hero */
-.sl-brush-head {
-  text-align: center;
-  margin-bottom: 18px;
-}
-
-.sl-brush-line {
-  margin: 0;
-  font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
-  font-size: clamp(24px, 6.4vw, 30px);
-  line-height: 1.55;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.sl-label-box {
-  background: #ffffff;
-  padding: 1px 10px;
-  border-radius: 3px;
-  box-shadow: 0 2px 8px rgb(43 39 36 / 8%);
-  transform: rotate(-1.2deg);
-}
-
-.sl-brush-sub {
-  position: relative;
-  display: block;
-  margin-top: 2px;
-}
-
-.sl-yellow-dab {
-  position: absolute;
-  right: -22px;
-  bottom: -4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 44% 56% 62% 38% / 50% 42% 58% 50%;
-  background: var(--butter);
-  opacity: 0.72;
-  z-index: -1;
-}
-
+/* 1. Open-Envelope Hero */
 .sl-envelope-stage {
   position: relative;
   width: 100%;
@@ -886,4 +836,135 @@
   letter-spacing: 0.1em;
   color: var(--crimson);
   text-align: center;
+}
+
+/* 14. Interactive Ink-Sketch Patio with Clickable Wall Lamp */
+.sl-patio-section {
+  width: calc(100% + 48px);
+  margin: 12px -24px calc(-76px - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sl-patio-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  user-select: none;
+}
+
+.sl-patio-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Unlit: roses stay pure monochrome ink; lit: crimson blooms smoothly under the warm lamp */
+  filter: grayscale(1);
+  transition: filter 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sl-patio-frame[data-lit='true'] .sl-patio-img {
+  filter: grayscale(0);
+}
+
+.sl-patio-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 56.6% 53.5%;
+  transform: scaleY(0.86);
+  transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sl-patio-frame[data-lit='true'] .sl-patio-light {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.sl-patio-bulb {
+  position: absolute;
+  left: 56.6%;
+  top: 53.4%;
+  z-index: 3;
+  width: 24px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fffef2 0%, #ffe67a 52%, transparent 78%);
+  box-shadow: 0 0 18px 6px rgb(255 224 102 / 65%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.sl-patio-frame[data-lit='true'] .sl-patio-bulb {
+  opacity: 1;
+}
+
+.sl-lamp-trigger {
+  position: absolute;
+  left: 49%;
+  top: 46%;
+  width: 17%;
+  height: 11%;
+  z-index: 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-lamp-trigger:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.sl-lamp-pulse {
+  width: 22px;
+  height: 22px;
+  margin-top: 22%;
+  border-radius: 50%;
+  border: 1.5px solid rgb(214 166 56 / 75%);
+  background: rgb(255 232 132 / 28%);
+  box-shadow: 0 0 0 0 rgb(255 218 86 / 45%);
+  animation: lamp-invite 2.4s ease-in-out infinite;
+  transition: opacity 260ms ease;
+}
+
+.sl-patio-frame[data-lit='true'] .sl-lamp-pulse {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes lamp-invite {
+  0%, 100% {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 rgb(255 218 86 / 48%);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 10px rgb(255 218 86 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-lamp-pulse {
+    animation: none;
+  }
+  .sl-patio-light,
+  .sl-patio-bulb {
+    transition: none;
+  }
 }

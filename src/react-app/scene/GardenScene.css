@@ -295,7 +295,7 @@
   pointer-events: none;
 }
 
-/* Stage 3: Rising invitation panel hosting the "夏天情歌" scrapbook template */
+/* Stage 3: Rising fine-art cotton paper panel hosting the "夏天情歌" scrapbook template */
 .garden-sheet {
   position: relative;
   z-index: 2;
@@ -303,7 +303,10 @@
   margin: 0 auto;
   padding-top: 124px;
   container-type: inline-size;
-  background: #f7f3eb;
+  background-color: #f6f5f2;
+  background-image: url('../assets/scene/paper-bg.png');
+  background-repeat: repeat-y;
+  background-size: 100% auto;
 }
 
 @media (min-width: 641px) {

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="none">
+  <!-- Cute hand-drawn scrapbook palm fronds (transparent background) -->
+  <!-- Left swaying palm frond -->
+  <g stroke="#3a322c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Leaflets fill -->
+    <path d="M188 260 C156 238, 120 232, 86 242 C116 254, 152 260, 188 260 Z" fill="#8fa86e"/>
+    <path d="M174 228 C134 204, 92 204, 54 222 C92 228, 134 232, 174 228 Z" fill="#a2ba7e"/>
+    <path d="M164 196 C122 170, 78 168, 42 186 C82 192, 124 198, 164 196 Z" fill="#829c62"/>
+    <path d="M158 166 C122 136, 84 128, 52 140 C88 150, 124 162, 158 166 Z" fill="#a2ba7e"/>
+    <path d="M156 140 C130 108, 102 92, 76 96 C104 114, 130 130, 156 140 Z" fill="#8fa86e"/>
+    <path d="M168 158 C184 122, 186 86, 174 56 C168 90, 166 124, 168 158 Z" fill="#9ab278"/>
+    <path d="M180 184 C202 152, 212 118, 208 86 C196 120, 188 152, 180 184 Z" fill="#7d975e"/>
+    <!-- Curved stem -->
+    <path d="M204 342 C196 270, 180 202, 148 134" fill="none" stroke-width="4.2"/>
+  </g>
+
+  <!-- Right taller palm frond -->
+  <g stroke="#3a322c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M214 276 C248 258, 286 258, 320 272 C286 280, 248 282, 214 276 Z" fill="#8fa86e"/>
+    <path d="M222 242 C264 218, 310 218, 348 238 C308 244, 264 246, 222 242 Z" fill="#a8bf84"/>
+    <path d="M234 206 C278 182, 326 184, 362 204 C320 208, 276 210, 234 206 Z" fill="#829c62"/>
+    <path d="M248 172 C290 144, 334 142, 364 156 C326 164, 286 170, 248 172 Z" fill="#a2ba7e"/>
+    <path d="M262 142 C296 112, 328 102, 352 108 C322 124, 292 136, 262 142 Z" fill="#8fa86e"/>
+    <path d="M254 148 C248 110, 256 76, 274 48 C272 82, 266 116, 254 148 Z" fill="#9ab278"/>
+    <path d="M238 178 C226 142, 226 106, 238 74 C242 108, 242 144, 238 178 Z" fill="#7d975e"/>
+    <path d="M224 212 C210 180, 206 148, 212 118 C220 150, 224 182, 224 212 Z" fill="#8fa86e"/>
+    <!-- Curved stem -->
+    <path d="M204 342 C214 264, 234 190, 274 124" fill="none" stroke-width="4.2"/>
+  </g>
+
+  <!-- Subtle sunlit yellow-green doodle highlights -->
+  <g stroke="#e8e2a8" stroke-width="2" stroke-linecap="round" opacity="0.7">
+    <path d="M98 182 Q122 182 146 188"/>
+    <path d="M268 198 Q298 196 326 200"/>
+    <path d="M276 160 Q304 152 330 156"/>
+  </g>
+</svg>

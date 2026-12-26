@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
+import patioSketch from '../assets/sheet/patio-sketch.png'
 import { invitation } from '../invitation'
 import './SummerLoveSheet.css'
 
@@ -84,6 +85,7 @@ function getCountdown(targetMs: number) {
 export function SummerLoveSheet() {
   const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
+  const [lampOn, setLampOn] = useState(false)
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -115,19 +117,8 @@ export function SummerLoveSheet() {
 
   return (
     <div className="sl-sheet">
-      {/* 1. Top Calligraphy Header & Open-Envelope Hero */}
+      {/* 1. Open-Envelope Hero */}
       <section className="sl-block sl-hero">
-        <div className="sl-brush-head">
-          <p className="sl-brush-line">
-            <span>这是一封</span>
-            <span className="sl-label-box">婚礼邀请函</span>
-          </p>
-          <p className="sl-brush-line sl-brush-sub">
-            致我们珍贵的朋友
-            <span className="sl-yellow-dab" aria-hidden="true" />
-          </p>
-        </div>
-
         <div className="sl-envelope-stage">
           <p className="sl-welcome-cursive" lang="en">
             welcome to our wedding :)
@@ -423,6 +414,61 @@ export function SummerLoveSheet() {
         </div>
 
         <p className="sl-footer-red">特别鸣谢您出席 ☺ 制造更快乐的我们</p>
+      </section>
+
+      {/* 14. Interactive Architectural Ink-Sketch Patio — click the wall lamp to turn on the golden light */}
+      <section className="sl-patio-section" aria-label="庭院壁灯互动插画">
+        <div className="sl-patio-frame" data-lit={lampOn}>
+          <img
+            src={patioSketch}
+            alt="手绘庭院咖啡角插画"
+            draggable={false}
+            className="sl-patio-img"
+          />
+
+          {/* Hand-painted watercolor yellow light cone (multiply blend keeps all ink lines & red roses crisp!) */}
+          <svg
+            className="sl-patio-light"
+            viewBox="0 0 100 133.33"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="lampBeamGrad" x1="56.5" y1="71" x2="56.5" y2="132" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#fff199" stopOpacity="0.56" />
+                <stop offset="55%" stopColor="#ffea80" stopOpacity="0.44" />
+                <stop offset="88%" stopColor="#fae170" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#f2d65e" stopOpacity="0.14" />
+              </linearGradient>
+              <radialGradient id="lampPoolGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#fae272" stopOpacity="0.34" />
+                <stop offset="72%" stopColor="#f5da64" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#f0d254" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {/* Conical warm watercolor light beam aligned directly to the gooseneck lamp shade */}
+            <path
+              d="M52.8 71.5 L60.4 71.0 L83.5 127.5 C71 134, 42 133.5, 29.5 123.5 Z"
+              fill="url(#lampBeamGrad)"
+            />
+            {/* Soft warm pool of light across the stone pavement beneath the bistro table */}
+            <ellipse cx="56.5" cy="126.5" rx="28" ry="7.5" fill="url(#lampPoolGrad)" />
+          </svg>
+
+          {/* Warm glowing bulb core inside the shade */}
+          <span className="sl-patio-bulb" aria-hidden="true" />
+
+          {/* Interactive clickable wall lamp trigger */}
+          <button
+            type="button"
+            className="sl-lamp-trigger"
+            aria-pressed={lampOn}
+            aria-label={lampOn ? '关闭壁灯' : '点击打开壁灯'}
+            onClick={() => setLampOn(on => !on)}
+          >
+            <span className="sl-lamp-pulse" aria-hidden="true" />
+          </button>
+        </div>
       </section>
     </div>
   )

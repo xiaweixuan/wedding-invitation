@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="420" viewBox="0 0 360 420" fill="none">
+  <!-- Cute hand-drawn Moroccan terracotta clay urn (transparent background) -->
+  <!-- Slightly offset warm gouache fill for handmade scrapbook feel -->
+  <path
+    d="M128 96 C128 82, 232 82, 232 96 L224 134 C264 156, 282 204, 268 264 C256 312, 234 346, 220 364 C196 372, 164 372, 140 364 C126 346, 104 312, 92 264 C78 204, 96 156, 136 134 Z"
+    fill="#d47f52"
+  />
+  <!-- Soft shaded right belly -->
+  <path
+    d="M214 134 C254 156, 274 204, 260 264 C248 312, 228 346, 214 364 C202 367, 190 368, 178 368 C206 336, 226 286, 228 228 C230 184, 222 152, 206 134 Z"
+    fill="#b8633b"
+    opacity="0.58"
+  />
+  <!-- Warm sunlit left cheek highlight -->
+  <ellipse cx="136" cy="212" rx="22" ry="42" transform="rotate(-10 136 212)" fill="#efc096" opacity="0.52"/>
+  <path d="M122 186 Q116 212 124 238" stroke="#fff4e4" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Inner dark rim opening -->
+  <ellipse cx="180" cy="96" rx="50" ry="13" fill="#8f4627"/>
+  <ellipse cx="180" cy="98" rx="38" ry="8" fill="#6e321a"/>
+
+  <!-- Hand-drawn sketchy ink outlines & pottery wheel rings -->
+  <g stroke="#3a302a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer jar contour -->
+    <path d="M126 96 C126 80, 234 80, 234 96 C234 112, 126 112, 126 96 Z" fill="none"/>
+    <path d="M132 104 L136 136 C96 158, 78 206, 92 264 C104 314, 126 348, 140 364 C164 373, 196 373, 220 364 C234 348, 256 314, 268 264 C282 206, 264 158, 224 136 L228 104" fill="none"/>
+    <!-- Decorative hand-thrown horizontal grooves -->
+    <path d="M136 136 Q180 148 224 136" stroke-width="2.6" opacity="0.8"/>
+    <path d="M102 188 Q180 206 258 188" stroke-width="2.2" opacity="0.55"/>
+    <path d="M96 226 Q180 242 264 226" stroke-width="2" opacity="0.45"/>
+    <path d="M114 316 Q180 330 246 316" stroke-width="2.2" opacity="0.5"/>
+  </g>
+</svg>

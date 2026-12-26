@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="420" viewBox="0 0 400 420" fill="none">
+  <!-- Cute hand-drawn cascading white floral bouquet (transparent background) -->
+  <!-- Sketchy olive-green stems & leaves behind flowers -->
+  <g stroke="#3a322c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M198 62 C188 140, 206 232, 192 356" fill="none" stroke-width="3.5"/>
+    <path d="M194 132 C152 122, 118 136, 94 166" fill="none" stroke-width="2.8"/>
+    <path d="M200 184 C244 172, 278 188, 304 220" fill="none" stroke-width="2.8"/>
+    <path d="M198 252 C158 262, 130 286, 114 322" fill="none" stroke-width="2.6"/>
+
+    <!-- Leaves -->
+    <path d="M158 92 C132 76, 108 82, 94 102 C120 112, 144 108, 158 92 Z" fill="#8ea46e"/>
+    <path d="M226 84 C252 68, 278 72, 294 92 C268 104, 242 100, 226 84 Z" fill="#a2b882"/>
+    <path d="M132 166 C100 156, 74 168, 62 192 C92 198, 118 188, 132 166 Z" fill="#7d955f"/>
+    <path d="M266 158 C298 146, 326 156, 338 180 C308 188, 282 180, 266 158 Z" fill="#8ea46e"/>
+    <path d="M274 236 C304 230, 328 244, 336 270 C306 274, 284 260, 274 236 Z" fill="#a2b882"/>
+    <path d="M144 264 C112 260, 86 276, 76 302 C108 304, 132 288, 144 264 Z" fill="#8ea46e"/>
+    <path d="M236 312 C262 316, 282 336, 284 362 C256 358, 240 338, 236 312 Z" fill="#7d955f"/>
+    <path d="M168 334 C146 346, 132 368, 132 392 C156 382, 168 360, 168 334 Z" fill="#a2b882"/>
+  </g>
+
+  <!-- Reusable 5-petal cute hand-drawn creamy white blossoms -->
+  <!-- Blossom 1 (top center) -->
+  <g transform="translate(198 112)" stroke="#3a322c" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="0" cy="-22" rx="14" ry="20" fill="#fffdf9"/>
+    <ellipse cx="21" cy="-7" rx="14" ry="20" transform="rotate(72 21 -7)" fill="#fcf8f0"/>
+    <ellipse cx="13" cy="18" rx="14" ry="20" transform="rotate(144 13 18)" fill="#fffdf9"/>
+    <ellipse cx="-13" cy="18" rx="14" ry="20" transform="rotate(216 -13 18)" fill="#fcf8f0"/>
+    <ellipse cx="-21" cy="-7" rx="14" ry="20" transform="rotate(288 -21 -7)" fill="#fffdf9"/>
+    <circle cx="0" cy="0" r="8.5" fill="#edd189"/>
+  </g>
+
+  <!-- Blossom 2 (mid left) -->
+  <g transform="translate(142 186) scale(0.92)" stroke="#3a322c" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="0" cy="-22" rx="14" ry="20" fill="#fffdf9"/>
+    <ellipse cx="21" cy="-7" rx="14" ry="20" transform="rotate(72 21 -7)" fill="#fcf8f0"/>
+    <ellipse cx="13" cy="18" rx="14" ry="20" transform="rotate(144 13 18)" fill="#fffdf9"/>
+    <ellipse cx="-13" cy="18" rx="14" ry="20" transform="rotate(216 -13 18)" fill="#fcf8f0"/>
+    <ellipse cx="-21" cy="-7" rx="14" ry="20" transform="rotate(288 -21 -7)" fill="#fffdf9"/>
+    <circle cx="0" cy="0" r="8" fill="#edd189"/>
+  </g>
+
+  <!-- Blossom 3 (mid right) -->
+  <g transform="translate(248 196) scale(0.96)" stroke="#3a322c" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="0" cy="-22" rx="14" ry="20" fill="#fcf8f0"/>
+    <ellipse cx="21" cy="-7" rx="14" ry="20" transform="rotate(72 21 -7)" fill="#fffdf9"/>
+    <ellipse cx="13" cy="18" rx="14" ry="20" transform="rotate(144 13 18)" fill="#fcf8f0"/>
+    <ellipse cx="-13" cy="18" rx="14" ry="20" transform="rotate(216 -13 18)" fill="#fffdf9"/>
+    <ellipse cx="-21" cy="-7" rx="14" ry="20" transform="rotate(288 -21 -7)" fill="#fcf8f0"/>
+    <circle cx="0" cy="0" r="8.5" fill="#edd189"/>
+  </g>
+
+  <!-- Blossom 4 (lower center) -->
+  <g transform="translate(194 268) scale(0.88)" stroke="#3a322c" stroke-width="2.8" stroke-linejoin="round">
+    <ellipse cx="0" cy="-22" rx="14" ry="20" fill="#fffdf9"/>
+    <ellipse cx="21" cy="-7" rx="14" ry="20" transform="rotate(72 21 -7)" fill="#fcf8f0"/>
+    <ellipse cx="13" cy="18" rx="14" ry="20" transform="rotate(144 13 18)" fill="#fffdf9"/>
+    <ellipse cx="-13" cy="18" rx="14" ry="20" transform="rotate(216 -13 18)" fill="#fcf8f0"/>
+    <ellipse cx="-21" cy="-7" rx="14" ry="20" transform="rotate(288 -21 -7)" fill="#fffdf9"/>
+    <circle cx="0" cy="0" r="8" fill="#edd189"/>
+  </g>
+
+  <!-- Smaller accent white buds & blossoms -->
+  <g transform="translate(254 282) scale(0.58)" stroke="#3a322c" stroke-width="3.6" stroke-linejoin="round">
+    <ellipse cx="0" cy="-20" rx="13" ry="18" fill="#fffdf9"/>
+    <ellipse cx="19" cy="-6" rx="13" ry="18" transform="rotate(72 19 -6)" fill="#fffdf9"/>
+    <ellipse cx="12" cy="16" rx="13" ry="18" transform="rotate(144 12 16)" fill="#fffdf9"/>
+    <ellipse cx="-12" cy="16" rx="13" ry="18" transform="rotate(216 -12 16)" fill="#fffdf9"/>
+    <ellipse cx="-19" cy="-6" rx="13" ry="18" transform="rotate(288 -19 -6)" fill="#fffdf9"/>
+    <circle cx="0" cy="0" r="7.5" fill="#edd189"/>
+  </g>
+
+  <g transform="translate(148 326) scale(0.54)" stroke="#3a322c" stroke-width="3.8" stroke-linejoin="round">
+    <ellipse cx="0" cy="-20" rx="13" ry="18" fill="#fffdf9"/>
+    <ellipse cx="19" cy="-6" rx="13" ry="18" transform="rotate(72 19 -6)" fill="#fffdf9"/>
+    <ellipse cx="12" cy="16" rx="13" ry="18" transform="rotate(144 12 16)" fill="#fffdf9"/>
+    <ellipse cx="-12" cy="16" rx="13" ry="18" transform="rotate(216 -12 16)" fill="#fffdf9"/>
+    <ellipse cx="-19" cy="-6" rx="13" ry="18" transform="rotate(288 -19 -6)" fill="#fffdf9"/>
+    <circle cx="0" cy="0" r="7.5" fill="#edd189"/>
+  </g>
+
+  <!-- Tiny hand-drawn white flower buds -->
+  <g stroke="#3a322c" stroke-width="2.4" fill="#fffdf9">
+    <circle cx="110" cy="134" r="9"/>
+    <circle cx="294" cy="138" r="8.5"/>
+    <circle cx="210" cy="348" r="9.5"/>
+  </g>
+</svg>
