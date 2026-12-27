@@ -432,7 +432,7 @@ function DraggableMarqueeRow({
                     <img
                       src={src}
                       alt={label}
-                      loading={copy === 0 && idx < 4 ? 'eager' : 'lazy'}
+                      loading="eager"
                       decoding="async"
                       draggable={false}
                     />

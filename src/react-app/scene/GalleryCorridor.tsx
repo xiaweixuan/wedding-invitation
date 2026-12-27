@@ -1,42 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
+import {
+  CORRIDOR_POSTER_URL,
+  getPreloadedVideoUrl,
+  preloadCorridorVideo,
+} from '../preload'
 
 type Props = {
   progressRef: React.MutableRefObject<number>
   active: boolean
 }
 
-const VIDEO_URL = '/scene/oasis-walk.mp4'
-const POSTER_URL = '/scene/oasis-poster.jpg'
-
 export function GalleryCorridor({ progressRef, active }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [blobUrl, setBlobUrl] = useState<string | null>(null)
+  const [blobUrl, setBlobUrl] = useState<string | null>(() => getPreloadedVideoUrl())
   const [videoReady, setVideoReady] = useState(false)
 
-  // Preload the entire 1.8MB MP4 into a local Blob URL so scrubbing currentTime is 100% in-memory with zero network stutter
+  // Reuse the shared preloaded Blob URL so the 1.8MB MP4 is fetched only once and scrubbed in-memory
   useEffect(() => {
-    const controller = new AbortController()
-    let objectUrl: string | null = null
-
-    fetch(VIDEO_URL, { signal: controller.signal })
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.blob()
-      })
-      .then(blob => {
-        objectUrl = URL.createObjectURL(blob)
-        setBlobUrl(objectUrl)
-      })
-      .catch(() => {
-        // Fallback to direct URL if fetch fails
-        setBlobUrl(VIDEO_URL)
-      })
-
+    if (blobUrl) return
+    let cancelled = false
+    void preloadCorridorVideo().then(url => {
+      if (!cancelled) setBlobUrl(url)
+    })
     return () => {
-      controller.abort()
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
+      cancelled = true
     }
-  }, [])
+  }, [blobUrl])
 
   // Smooth rAF-interpolated scroll scrubbing of video.currentTime
   useEffect(() => {
@@ -107,13 +96,13 @@ export function GalleryCorridor({ progressRef, active }: Props) {
     <div className="video-scene" aria-hidden="true">
       {/* Soft blurred ambient backdrop for wide desktop screens */}
       <div className="video-ambient">
-        <img src={POSTER_URL} alt="" draggable={false} />
+        <img src={CORRIDOR_POSTER_URL} alt="" draggable={false} />
       </div>
 
       {/* Centered 9:16 portrait stage (full-bleed on mobile, gracefully framed on desktop) */}
       <div className="video-stage">
         <img
-          src={POSTER_URL}
+          src={CORRIDOR_POSTER_URL}
           alt=""
           draggable={false}
           className="video-poster"
@@ -122,7 +111,7 @@ export function GalleryCorridor({ progressRef, active }: Props) {
         <video
           ref={videoRef}
           src={blobUrl ?? undefined}
-          poster={POSTER_URL}
+          poster={CORRIDOR_POSTER_URL}
           muted
           playsInline
           preload="auto"
