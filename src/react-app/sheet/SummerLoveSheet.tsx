@@ -1,13 +1,58 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
+import doodleBoy2 from '../assets/sheet/doodle-boy-2.png'
+import doodleBoy3 from '../assets/sheet/doodle-boy-3.png'
 import doodleGirl from '../assets/sheet/doodle-girl.png'
+import doodleGirl2 from '../assets/sheet/doodle-girl-2.png'
+import doodleGirl3 from '../assets/sheet/doodle-girl-3.png'
 import doodleLift from '../assets/sheet/doodle-lift.png'
 import doodleRunning from '../assets/sheet/doodle-running.png'
 import doodleStudents from '../assets/sheet/doodle-students.png'
 import patioSketch from '../assets/sheet/patio-sketch.png'
 import { invitation } from '../invitation'
 import './SummerLoveSheet.css'
+
+const BOY_DOODLE_FRAMES = [doodleBoy, doodleBoy2, doodleBoy3]
+const GIRL_DOODLE_FRAMES = [doodleGirl, doodleGirl2, doodleGirl3]
+const DOODLE_CYCLE = [0, 1, 2, 1]
+
+function StopMotionDoodle({
+  frames,
+  className,
+  phaseOffset = 0,
+}: {
+  frames: readonly string[]
+  className: string
+  phaseOffset?: number
+}) {
+  const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => {
+      setStep(prev => (prev + 1) % DOODLE_CYCLE.length)
+    }, 480)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const activeIdx = DOODLE_CYCLE[(step + phaseOffset) % DOODLE_CYCLE.length]
+
+  return (
+    <span className={`sl-greeting-doodle ${className}`} aria-hidden="true">
+      {frames.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt=""
+          className="sl-greeting-doodle-frame"
+          data-active={i === activeIdx ? 'true' : 'false'}
+          draggable={false}
+        />
+      ))}
+    </span>
+  )
+}
 
 function RedBowDoodle({ className = '' }: { className?: string }) {
   return (
@@ -203,6 +248,7 @@ export function SummerLoveSheet() {
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
   const [lampOn, setLampOn] = useState(false)
   const [activeStop, setActiveStop] = useState(0)
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
   const journeyRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const progressPathRef = useRef<SVGPathElement>(null)
@@ -290,6 +336,18 @@ export function SummerLoveSheet() {
   }, [targetDate])
 
   const p = invitation.sheetPhotos
+  const stripMid = Math.ceil(p.collageStrip.length / 2)
+  const stripRows = [p.collageStrip.slice(0, stripMid), p.collageStrip.slice(stripMid)]
+
+  // Close floating enlarged photo on Escape
+  useEffect(() => {
+    if (!zoomedPhoto) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setZoomedPhoto(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [zoomedPhoto])
 
   return (
     <div className="sl-sheet">
@@ -406,25 +464,21 @@ export function SummerLoveSheet() {
         </div>
       </section>
 
-      {/* 3. Opening Greeting Copy with hand-drawn couple stickers */}
+      {/* 3. Opening Greeting Copy with hand-drawn stop-motion couple stickers */}
       <section className="sl-block sl-copy sl-copy-greeting">
-        <img
-          src={doodleBoy}
-          alt=""
-          className="sl-greeting-doodle sl-greeting-doodle-tl"
-          aria-hidden="true"
-          draggable={false}
+        <StopMotionDoodle
+          frames={BOY_DOODLE_FRAMES}
+          className="sl-greeting-doodle-tl"
+          phaseOffset={0}
         />
         <p>嗨 朋友</p>
         <p>山海远阔 想邀你一起见证</p>
         <p>我们携手开启的下一段旅程</p>
         <p className="sl-smile">:)</p>
-        <img
-          src={doodleGirl}
-          alt=""
-          className="sl-greeting-doodle sl-greeting-doodle-br"
-          aria-hidden="true"
-          draggable={false}
+        <StopMotionDoodle
+          frames={GIRL_DOODLE_FRAMES}
+          className="sl-greeting-doodle-br"
+          phaseOffset={1}
         />
       </section>
 
@@ -528,17 +582,46 @@ export function SummerLoveSheet() {
           </div>
         </div>
 
-        <div className="sl-staggered-vertical">
-          <div className="sl-photo-frame tall left">
-            <div className="sl-deckled-paper sl-deckled-sm">
-              <img src={p.collageLeft} alt="合影左" draggable={false} />
+        <div
+          className="sl-strip-rows"
+          data-paused={zoomedPhoto ? 'true' : 'false'}
+          aria-label="两行自动滚动相册，点击单张照片可浮出放大查看"
+        >
+          {stripRows.map((rowPhotos, rowIdx) => (
+            <div key={rowIdx} className="sl-marquee-viewport">
+              <div
+                className={`sl-marquee-track ${rowIdx % 2 === 1 ? 'reverse' : ''}`}
+              >
+                {[0, 1].map(copy => (
+                  <div key={copy} className="sl-marquee-group" aria-hidden={copy === 1}>
+                    {rowPhotos.map((src, idx) => {
+                      const label = `时光合影 ${rowIdx * stripMid + idx + 1}`
+                      return (
+                        <button
+                          key={`${copy}-${rowIdx}-${idx}`}
+                          type="button"
+                          className="sl-photo-frame sl-strip-item"
+                          tabIndex={copy === 1 ? -1 : 0}
+                          aria-label={`放大查看${label}`}
+                          onClick={() => setZoomedPhoto({ src, alt: label })}
+                        >
+                          <div className="sl-deckled-paper sl-deckled-sm sl-deckled-natural">
+                            <img
+                              src={src}
+                              alt={label}
+                              loading={copy === 0 && idx < 4 ? 'eager' : 'lazy'}
+                              decoding="async"
+                              draggable={false}
+                            />
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="sl-photo-frame tall right">
-            <div className="sl-deckled-paper sl-deckled-sm">
-              <img src={p.collageRight} alt="合影右" draggable={false} />
-            </div>
-          </div>
+          ))}
         </div>
 
         <div className="sl-stories-outro">
@@ -744,6 +827,28 @@ export function SummerLoveSheet() {
           </button>
         </div>
       </section>
+
+      {/* Top-viewport floating enlarged photo (no grey backdrop; tap anywhere to shrink back) */}
+      {zoomedPhoto && (
+        <div
+          className="sl-zoom-layer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="放大照片"
+          onClick={() => setZoomedPhoto(null)}
+        >
+          <div className="sl-zoom-card">
+            <div className="sl-deckled-paper sl-zoom-paper">
+              <img
+                src={zoomedPhoto.src}
+                alt={zoomedPhoto.alt}
+                className="sl-zoom-img"
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
