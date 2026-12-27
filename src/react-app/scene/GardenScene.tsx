@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Cover } from '../cover/Cover'
 import { invitation } from '../invitation'
 import { GalleryCorridor } from './GalleryCorridor'
@@ -18,8 +18,37 @@ export function GardenScene({ children }: Props) {
   const walkSpacerRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
   const walkProgressRef = useRef(0)
+  const autoScrollRafRef = useRef(0)
+  const autoTriggeredRef = useRef(false)
   const [inView, setInView] = useState(false)
   const [musicPlaying, setMusicPlaying] = useState(true)
+
+  const cancelAutoScroll = useCallback(() => {
+    if (autoScrollRafRef.current) {
+      cancelAnimationFrame(autoScrollRafRef.current)
+      autoScrollRafRef.current = 0
+    }
+  }, [])
+
+  const startAutoCruise = useCallback((targetY: number) => {
+    cancelAutoScroll()
+    const from = window.scrollY
+    const distance = targetY - from
+    if (distance <= 8) return
+    const duration = Math.max(1800, Math.min(4400, distance * 3.8))
+    const start = performance.now()
+    function step(now: number) {
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * t)
+      window.scrollTo(0, from + distance * eased)
+      if (t < 1) {
+        autoScrollRafRef.current = requestAnimationFrame(step)
+      } else {
+        autoScrollRafRef.current = 0
+      }
+    }
+    autoScrollRafRef.current = requestAnimationFrame(step)
+  }, [cancelAutoScroll])
 
   useEffect(() => {
     const story = storyRef.current
@@ -97,6 +126,21 @@ export function GardenScene({ children }: Props) {
       sticky!.style.setProperty('--r', `${radius.toFixed(1)}px`)
       sticky!.dataset.opened = openRaw >= 0.995 ? 'true' : 'false'
       sticky!.dataset.portalHidden = openRaw >= 0.35 ? 'true' : 'false'
+
+      // Reset one-shot auto-cruise if user scrolls back up into the Cover
+      if (openRaw < 0.7) {
+        autoTriggeredRef.current = false
+      } else if (
+        !reduced &&
+        !autoTriggeredRef.current &&
+        !autoScrollRafRef.current &&
+        openRaw >= 0.995 &&
+        scrolled < coverScroll - 12
+      ) {
+        autoTriggeredRef.current = true
+        const storyTop = rect.top + window.scrollY
+        startAutoCruise(storyTop + coverScroll)
+      }
     }
 
     function onScroll() {
@@ -108,14 +152,23 @@ export function GardenScene({ children }: Props) {
     syncProgress()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('wheel', cancelAutoScroll, { passive: true })
+    window.addEventListener('touchstart', cancelAutoScroll, { passive: true })
+    window.addEventListener('pointerdown', cancelAutoScroll, { passive: true })
+    window.addEventListener('keydown', cancelAutoScroll)
 
     return () => {
       observer.disconnect()
       if (raf) cancelAnimationFrame(raf)
+      cancelAutoScroll()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('wheel', cancelAutoScroll)
+      window.removeEventListener('touchstart', cancelAutoScroll)
+      window.removeEventListener('pointerdown', cancelAutoScroll)
+      window.removeEventListener('keydown', cancelAutoScroll)
     }
-  }, [])
+  }, [cancelAutoScroll, startAutoCruise])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -135,14 +188,20 @@ export function GardenScene({ children }: Props) {
   function openGallery() {
     const story = storyRef.current
     const openSpacer = openSpacerRef.current
-    if (!story || !openSpacer) return
-    const targetY = story.getBoundingClientRect().top + window.scrollY + openSpacer.offsetHeight
+    const walkSpacer = walkSpacerRef.current
+    const sticky = stickyRef.current
+    if (!story || !openSpacer || !walkSpacer || !sticky) return
+    const storyTop = story.getBoundingClientRect().top + window.scrollY
+    const targetY = storyTop + openSpacer.offsetHeight
+    const coverTargetY = targetY + walkSpacer.offsetHeight + (sticky.clientHeight || window.innerHeight)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
-      window.scrollTo({ top: targetY, behavior: 'instant' })
+      window.scrollTo({ top: coverTargetY, behavior: 'instant' })
       return
     }
 
+    cancelAutoScroll()
+    autoTriggeredRef.current = true
     const from = window.scrollY
     const start = performance.now()
     const duration = 760
@@ -150,9 +209,14 @@ export function GardenScene({ children }: Props) {
       const t = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - t, 3)
       window.scrollTo(0, from + (targetY - from) * eased)
-      if (t < 1) requestAnimationFrame(step)
+      if (t < 1) {
+        autoScrollRafRef.current = requestAnimationFrame(step)
+      } else {
+        autoScrollRafRef.current = 0
+        startAutoCruise(coverTargetY)
+      }
     }
-    requestAnimationFrame(step)
+    autoScrollRafRef.current = requestAnimationFrame(step)
   }
 
   return (
