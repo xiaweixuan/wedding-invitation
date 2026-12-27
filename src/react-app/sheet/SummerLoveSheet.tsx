@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleBoy2 from '../assets/sheet/doodle-boy-2.png'
@@ -237,8 +237,225 @@ function FeaturePhotoDeck({ photos }: { photos: string[] }) {
   )
 }
 
+function wrapMarqueeOffset(x: number, halfWidth: number) {
+  if (halfWidth <= 0) return 0
+  let next = x % halfWidth
+  if (next > 0) next -= halfWidth
+  return next
+}
+
+function DraggableMarqueeRow({
+  photos,
+  rowIdx,
+  rowStartIdx,
+  direction,
+  speed,
+  paused,
+  onPhotoClick,
+}: {
+  photos: string[]
+  rowIdx: number
+  rowStartIdx: number
+  direction: -1 | 1
+  speed: number
+  paused: boolean
+  onPhotoClick: (photo: { src: string; alt: string }) => void
+}) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const offsetRef = useRef(0)
+  const initializedRef = useRef(false)
+  const velocityRef = useRef(0)
+  const pointerDownRef = useRef(false)
+  const pointerIdRef = useRef<number | null>(null)
+  const isDraggingRef = useRef(false)
+  const startXRef = useRef(0)
+  const startYRef = useRef(0)
+  const lastXRef = useRef(0)
+  const lastTimeRef = useRef(0)
+  const hoveringRef = useRef(false)
+  const pausedRef = useRef(paused)
+  const suppressClickUntilRef = useRef(0)
+  const [dragging, setDragging] = useState(false)
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
+
+  useEffect(() => {
+    let raf = 0
+    let prev = performance.now()
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    function tick(now: number) {
+      const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000))
+      prev = now
+
+      const track = trackRef.current
+      if (track) {
+        const halfWidth = track.scrollWidth / 2
+        if (halfWidth > 0) {
+          if (!initializedRef.current) {
+            // Stagger initial offset per row so rows feel organic and reverse rows start cleanly
+            offsetRef.current = direction === 1 ? -halfWidth * 0.5 : -((rowIdx * 84) % halfWidth)
+            initializedRef.current = true
+          }
+
+          if (!isDraggingRef.current) {
+            if (Math.abs(velocityRef.current) > 0.02) {
+              offsetRef.current += velocityRef.current * (dt * 1000)
+              velocityRef.current *= Math.pow(0.92, dt * 60)
+            } else {
+              velocityRef.current = 0
+              if (!pausedRef.current && !hoveringRef.current && !reduced) {
+                offsetRef.current += direction * speed * dt
+              }
+            }
+          }
+
+          offsetRef.current = wrapMarqueeOffset(offsetRef.current, halfWidth)
+          track.style.transform = `translate3d(${offsetRef.current.toFixed(2)}px, 0, 0)`
+        }
+      }
+
+      raf = requestAnimationFrame(tick)
+    }
+
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [direction, rowIdx, speed])
+
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    pointerDownRef.current = true
+    pointerIdRef.current = e.pointerId
+    isDraggingRef.current = false
+    startXRef.current = e.clientX
+    startYRef.current = e.clientY
+    lastXRef.current = e.clientX
+    lastTimeRef.current = performance.now()
+    velocityRef.current = 0
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (!pointerDownRef.current || e.pointerId !== pointerIdRef.current) return
+
+    if (!isDraggingRef.current) {
+      const dxTotal = e.clientX - startXRef.current
+      const dyTotal = e.clientY - startYRef.current
+      if (Math.abs(dyTotal) > 8 && Math.abs(dyTotal) > Math.abs(dxTotal)) {
+        pointerDownRef.current = false
+        pointerIdRef.current = null
+        return
+      }
+      if (Math.abs(dxTotal) > 5) {
+        isDraggingRef.current = true
+        setDragging(true)
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          // Ignore if capture is unsupported
+        }
+        lastXRef.current = e.clientX
+        lastTimeRef.current = performance.now()
+      }
+      return
+    }
+
+    const now = performance.now()
+    const dx = e.clientX - lastXRef.current
+    const dtMs = Math.max(4, now - lastTimeRef.current)
+    offsetRef.current += dx
+    const instV = Math.max(-2.2, Math.min(2.2, dx / dtMs))
+    velocityRef.current = velocityRef.current * 0.45 + instV * 0.55
+    lastXRef.current = e.clientX
+    lastTimeRef.current = now
+  }
+
+  function finishDrag(e: PointerEvent<HTMLDivElement>) {
+    if (pointerIdRef.current !== null && e.pointerId !== pointerIdRef.current) return
+    if (isDraggingRef.current) {
+      suppressClickUntilRef.current = performance.now() + 180
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId)
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+    pointerDownRef.current = false
+    pointerIdRef.current = null
+    isDraggingRef.current = false
+    setDragging(false)
+  }
+
+  function onWheel(e: WheelEvent<HTMLDivElement>) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 0) {
+      offsetRef.current -= e.deltaX
+      velocityRef.current = 0
+    }
+  }
+
+  return (
+    <div
+      className={`sl-marquee-viewport ${dragging ? 'is-dragging' : ''}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+      onWheel={onWheel}
+      onPointerEnter={e => {
+        if (e.pointerType === 'mouse') hoveringRef.current = true
+      }}
+      onPointerLeave={() => {
+        hoveringRef.current = false
+      }}
+    >
+      <div ref={trackRef} className="sl-marquee-track">
+        {[0, 1].map(copy => (
+          <div key={copy} className="sl-marquee-group" aria-hidden={copy === 1}>
+            {photos.map((src, idx) => {
+              const label = `时光合影 ${rowStartIdx + idx + 1}`
+              return (
+                <button
+                  key={`${copy}-${rowIdx}-${idx}`}
+                  type="button"
+                  className="sl-photo-frame sl-strip-item"
+                  tabIndex={copy === 1 ? -1 : 0}
+                  aria-label={`放大查看${label}`}
+                  onClick={() => {
+                    if (performance.now() < suppressClickUntilRef.current) return
+                    onPhotoClick({ src, alt: label })
+                  }}
+                >
+                  <div className="sl-deckled-paper sl-deckled-sm sl-deckled-natural">
+                    <img
+                      src={src}
+                      alt={label}
+                      loading={copy === 0 && idx < 4 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const HEART_COLORS = ['#d9383a', '#e85d75', '#f28ca0', '#b8252a', '#ef6c7a']
 const BURST_PETAL_COLORS = ['#f6cbd4', '#f2aebe', '#e6899d', '#fae0e5', '#df788e', '#f8d7de']
+const CAL_COUPLE_GREETINGS = [
+  '3.27 不见不散 ♥',
+  '等你来吃喜糖呀',
+  '欢迎来见证我们 :)',
+  '一定要来哦 ~',
+  '我们结婚啦！',
+] as const
 
 interface BurstPetal {
   id: number
@@ -284,10 +501,16 @@ export function SummerLoveSheet() {
   const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
   const [runnerHearts, setRunnerHearts] = useState<FloatingHeart[]>([])
   const [runnerPopCount, setRunnerPopCount] = useState(0)
+  const [calHearts, setCalHearts] = useState<FloatingHeart[]>([])
+  const [calWaveCount, setCalWaveCount] = useState(0)
+  const [calCheerActive, setCalCheerActive] = useState(false)
+  const [calBubbleText, setCalBubbleText] = useState<string | null>(null)
   const [cdPopCounts, setCdPopCounts] = useState([0, 0, 0, 0])
   const [cdPetals, setCdPetals] = useState<BurstPetal[]>([])
   const heartIdRef = useRef(0)
   const heartTimersRef = useRef<number[]>([])
+  const calCheerTimerRef = useRef<number | null>(null)
+  const calBubbleTimerRef = useRef<number | null>(null)
   const petalIdRef = useRef(0)
   const petalTimersRef = useRef<number[]>([])
   const sheetRef = useRef<HTMLDivElement>(null)
@@ -302,6 +525,8 @@ export function SummerLoveSheet() {
     return () => {
       hTimers.forEach(id => window.clearTimeout(id))
       pTimers.forEach(id => window.clearTimeout(id))
+      if (calCheerTimerRef.current !== null) window.clearTimeout(calCheerTimerRef.current)
+      if (calBubbleTimerRef.current !== null) window.clearTimeout(calBubbleTimerRef.current)
     }
   }, [])
 
@@ -333,6 +558,49 @@ export function SummerLoveSheet() {
       petalTimersRef.current = petalTimersRef.current.filter(t => t !== tid)
     }, 1150)
     petalTimersRef.current.push(tid)
+  }
+
+  function triggerCalCoupleWave() {
+    const nextIdx = calWaveCount % CAL_COUPLE_GREETINGS.length
+    setCalWaveCount(c => c + 1)
+    setCalCheerActive(true)
+    setCalBubbleText(CAL_COUPLE_GREETINGS[nextIdx])
+
+    if (calCheerTimerRef.current !== null) window.clearTimeout(calCheerTimerRef.current)
+    calCheerTimerRef.current = window.setTimeout(() => {
+      setCalCheerActive(false)
+      calCheerTimerRef.current = null
+    }, 1100)
+
+    if (calBubbleTimerRef.current !== null) window.clearTimeout(calBubbleTimerRef.current)
+    calBubbleTimerRef.current = window.setTimeout(() => {
+      setCalBubbleText(null)
+      calBubbleTimerRef.current = null
+    }, 2400)
+
+    const count = 7
+    const batch: FloatingHeart[] = Array.from({ length: count }, (_, i) => {
+      const spread = (i - (count - 1) / 2) / ((count - 1) / 2)
+      const jitterX = (Math.random() - 0.5) * 16
+      return {
+        id: ++heartIdRef.current,
+        startX: 50 + spread * 28 + (Math.random() - 0.5) * 8,
+        startY: 20 + (Math.random() - 0.5) * 14,
+        dx: spread * 42 + jitterX,
+        dy: -(46 + Math.random() * 40),
+        rot: spread * 24 + (Math.random() - 0.5) * 20,
+        scale: 0.7 + Math.random() * 0.48,
+        delay: i * 38 + Math.random() * 24,
+        color: HEART_COLORS[(heartIdRef.current + i) % HEART_COLORS.length],
+      }
+    })
+    setCalHearts(prev => [...prev.slice(-24), ...batch])
+    const ids = new Set(batch.map(h => h.id))
+    const tid = window.setTimeout(() => {
+      setCalHearts(prev => prev.filter(h => !ids.has(h.id)))
+      heartTimersRef.current = heartTimersRef.current.filter(t => t !== tid)
+    }, 1350)
+    heartTimersRef.current.push(tid)
   }
 
   function triggerRunnerHearts() {
@@ -425,8 +693,14 @@ export function SummerLoveSheet() {
   }, [])
 
   const p = invitation.sheetPhotos
-  const stripMid = Math.ceil(p.collageStrip.length / 2)
-  const stripRows = [p.collageStrip.slice(0, stripMid), p.collageStrip.slice(stripMid)]
+  const stripRows = useMemo(() => {
+    const [row1, row2, row3] = p.collageRows
+    return [
+      { photos: row1, startIdx: 0, direction: -1 as const, speed: 28 },
+      { photos: row2, startIdx: row1.length, direction: 1 as const, speed: 25 },
+      { photos: row3, startIdx: row1.length + row2.length, direction: -1 as const, speed: 23 },
+    ].filter(row => row.photos.length > 0)
+  }, [p.collageRows])
 
   // Close floating enlarged photo on Escape
   useEffect(() => {
@@ -748,42 +1022,19 @@ export function SummerLoveSheet() {
           className="sl-strip-rows"
           data-paused={zoomedPhoto ? 'true' : 'false'}
           data-reveal=""
-          aria-label="两行自动滚动相册，点击单张照片可浮出放大查看"
+          aria-label="三行自动滚动相册，可手动左右滑动，点击单张照片可浮出放大查看"
         >
-          {stripRows.map((rowPhotos, rowIdx) => (
-            <div key={rowIdx} className="sl-marquee-viewport">
-              <div
-                className={`sl-marquee-track ${rowIdx % 2 === 1 ? 'reverse' : ''}`}
-              >
-                {[0, 1].map(copy => (
-                  <div key={copy} className="sl-marquee-group" aria-hidden={copy === 1}>
-                    {rowPhotos.map((src, idx) => {
-                      const label = `时光合影 ${rowIdx * stripMid + idx + 1}`
-                      return (
-                        <button
-                          key={`${copy}-${rowIdx}-${idx}`}
-                          type="button"
-                          className="sl-photo-frame sl-strip-item"
-                          tabIndex={copy === 1 ? -1 : 0}
-                          aria-label={`放大查看${label}`}
-                          onClick={() => setZoomedPhoto({ src, alt: label })}
-                        >
-                          <div className="sl-deckled-paper sl-deckled-sm sl-deckled-natural">
-                            <img
-                              src={src}
-                              alt={label}
-                              loading={copy === 0 && idx < 4 ? 'eager' : 'lazy'}
-                              decoding="async"
-                              draggable={false}
-                            />
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
+          {stripRows.map((row, rowIdx) => (
+            <DraggableMarqueeRow
+              key={rowIdx}
+              photos={row.photos}
+              rowIdx={rowIdx}
+              rowStartIdx={row.startIdx}
+              direction={row.direction}
+              speed={row.speed}
+              paused={Boolean(zoomedPhoto)}
+              onPhotoClick={setZoomedPhoto}
+            />
           ))}
         </div>
 
@@ -930,12 +1181,84 @@ export function SummerLoveSheet() {
                     </svg>
                   </span>
                 </div>
-                <img
-                  src={doodleCalendarSitting}
-                  alt="手绘新娘新郎坐在27日格子边沿"
-                  className="sl-cal-couple"
-                  draggable={false}
-                />
+                <button
+                  type="button"
+                  className={`sl-cal-couple-btn ${calCheerActive ? 'is-cheering' : ''}`}
+                  onClick={triggerCalCoupleWave}
+                  aria-label="点击手绘新郎新娘互动招手"
+                >
+                  {calBubbleText && (
+                    <span key={calWaveCount} className="sl-cal-bubble" aria-live="polite">
+                      {calBubbleText}
+                    </span>
+                  )}
+                  <span
+                    key={calWaveCount}
+                    className={`sl-cal-couple-stage ${calWaveCount > 0 ? 'is-popping' : ''}`}
+                  >
+                    <img
+                      src={doodleCalendarSitting}
+                      alt="手绘新娘新郎坐在27日格子边沿招手"
+                      className="sl-cal-couple-layer sl-cal-couple-body"
+                      draggable={false}
+                    />
+                    <img
+                      src={doodleCalendarSitting}
+                      alt=""
+                      aria-hidden="true"
+                      className="sl-cal-couple-layer sl-cal-couple-bride-arm"
+                      draggable={false}
+                    />
+                    <img
+                      src={doodleCalendarSitting}
+                      alt=""
+                      aria-hidden="true"
+                      className="sl-cal-couple-layer sl-cal-couple-groom-arm"
+                      draggable={false}
+                    />
+                    <svg
+                      className="sl-cal-wave-marks"
+                      viewBox="0 0 140 140"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M121 15 C127 20, 129 27, 125 34 M127 10 C134 16, 137 26, 132 35"
+                        stroke="#2b2724"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  {calHearts.length > 0 && (
+                    <span className="sl-cal-hearts" aria-hidden="true">
+                      {calHearts.map(h => (
+                        <svg
+                          key={h.id}
+                          className="sl-float-heart"
+                          viewBox="0 0 24 24"
+                          style={
+                            {
+                              left: `${h.startX}%`,
+                              top: `${h.startY}%`,
+                              '--heart-dx': `${h.dx.toFixed(1)}px`,
+                              '--heart-dy': `${h.dy.toFixed(1)}px`,
+                              '--heart-rot': `${h.rot.toFixed(1)}deg`,
+                              '--heart-scale': h.scale.toFixed(2),
+                              '--heart-delay': `${h.delay.toFixed(0)}ms`,
+                              color: h.color,
+                            } as CSSProperties
+                          }
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M12 20.4C11.4 19.9 4 14.3 4 8.9 4 6.1 6.2 4 8.8 4c1.6 0 2.7.9 3.2 2 .5-1.1 1.6-2 3.2-2C17.8 4 20 6.1 20 8.9c0 5.4-7.4 11-8 11.5Z"
+                          />
+                        </svg>
+                      ))}
+                    </span>
+                  )}
+                </button>
               </div>
 
               <div className="sl-cal-cell">

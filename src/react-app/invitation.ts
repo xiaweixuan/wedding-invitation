@@ -7,25 +7,31 @@ import redPortrait from './assets/sheet/red-portrait.jpg'
 import redPortrait2 from './assets/sheet/red-portrait-2.jpg'
 import redPortrait3 from './assets/sheet/red-portrait-3.jpg'
 import redPortrait4 from './assets/sheet/red-portrait-4.jpg'
-import gallery01 from './assets/sheet/gallery/gallery-01.jpg'
-import gallery02 from './assets/sheet/gallery/gallery-02.jpg'
-import gallery03 from './assets/sheet/gallery/gallery-03.jpg'
-import gallery04 from './assets/sheet/gallery/gallery-04.jpg'
-import gallery05 from './assets/sheet/gallery/gallery-05.jpg'
-import gallery06 from './assets/sheet/gallery/gallery-06.jpg'
-import gallery07 from './assets/sheet/gallery/gallery-07.jpg'
-import gallery08 from './assets/sheet/gallery/gallery-08.jpg'
-import gallery09 from './assets/sheet/gallery/gallery-09.jpg'
-import gallery10 from './assets/sheet/gallery/gallery-10.jpg'
-import gallery11 from './assets/sheet/gallery/gallery-11.jpg'
-import gallery12 from './assets/sheet/gallery/gallery-12.jpg'
-import gallery13 from './assets/sheet/gallery/gallery-13.jpg'
-import gallery14 from './assets/sheet/gallery/gallery-14.jpg'
-import gallery15 from './assets/sheet/gallery/gallery-15.jpg'
-import gallery16 from './assets/sheet/gallery/gallery-16.jpg'
-import gallery17 from './assets/sheet/gallery/gallery-17.jpg'
-import gallery18 from './assets/sheet/gallery/gallery-18.jpg'
-import gallery19 from './assets/sheet/gallery/gallery-19.jpg'
+
+function loadGalleryRow(modules: Record<string, string>) {
+  return Object.entries(modules)
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([, url]) => url)
+}
+
+const galleryRow1 = loadGalleryRow(
+  import.meta.glob<string>('./assets/sheet/gallery/row1/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', {
+    eager: true,
+    import: 'default',
+  }),
+)
+const galleryRow2 = loadGalleryRow(
+  import.meta.glob<string>('./assets/sheet/gallery/row2/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', {
+    eager: true,
+    import: 'default',
+  }),
+)
+const galleryRow3 = loadGalleryRow(
+  import.meta.glob<string>('./assets/sheet/gallery/row3/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}', {
+    eager: true,
+    import: 'default',
+  }),
+)
 
 export const invitation = {
   title: 'Wedding Invitation',
@@ -69,27 +75,8 @@ export const invitation = {
     milestoneWide: sea,
     collageLeft: snowWalk,
     collageRight: bouquet,
-    collageStrip: [
-      gallery01,
-      gallery02,
-      gallery03,
-      gallery04,
-      gallery05,
-      gallery06,
-      gallery07,
-      gallery08,
-      gallery09,
-      gallery10,
-      gallery11,
-      gallery12,
-      gallery13,
-      gallery14,
-      gallery15,
-      gallery16,
-      gallery17,
-      gallery18,
-      gallery19,
-    ],
+    collageRows: [galleryRow1, galleryRow2, galleryRow3] as const,
+    collageStrip: [...galleryRow1, ...galleryRow2, ...galleryRow3],
     feature4: sea,
     polaroid: snowWalk,
     staggeredTop: bouquet,

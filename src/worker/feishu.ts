@@ -50,7 +50,14 @@ async function getAccessToken(env: FeishuEnv): Promise<string> {
   return cachedToken.value
 }
 
-export async function addAttendanceToFeishu(env: FeishuEnv, name: string, attendanceCount: number) {
+export interface AttendancePayload {
+  name: string
+  attending?: boolean | null
+  attendanceCount?: number | null
+  note?: string
+}
+
+export async function addAttendanceToFeishu(env: FeishuEnv, payload: AttendancePayload) {
   const token = await getAccessToken(env)
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
   let baseToken = env.FEISHU_BASE_TOKEN
@@ -65,13 +72,28 @@ export async function addAttendanceToFeishu(env: FeishuEnv, name: string, attend
     baseToken = result.data.node.obj_token as string
   }
 
+  const fields: Record<string, string> = {
+    姓名: payload.name,
+  }
+  if (payload.attending === true) {
+    fields.是否出席 = '是'
+    if (typeof payload.attendanceCount === 'number') {
+      fields.出席人数 = String(payload.attendanceCount)
+    }
+  } else if (payload.attending === false) {
+    fields.是否出席 = '否'
+  }
+  if (payload.note) {
+    fields.留言 = payload.note
+  }
+
   const result = await feishuRequest<{ data: { record: { record_id: string } } }>(
     `/bitable/v1/apps/${encodeURIComponent(baseToken)}/tables/${encodeURIComponent(requiredEnv(env, 'FEISHU_TABLE_ID'))}/records`,
     {
       method: 'POST',
       headers,
-      // 当前飞书表格的“出席人数”列为文本类型，写入时必须传字符串。
-      body: JSON.stringify({ fields: { 姓名: name, 出席人数: String(attendanceCount) } }),
+      // 当前飞书表格的“是否出席”、“出席人数”和“留言”列均为文本类型，写入时传字符串。
+      body: JSON.stringify({ fields }),
     },
   )
   return result.data.record

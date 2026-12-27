@@ -886,68 +886,45 @@
   margin: 10px -24px 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .sl-marquee-viewport {
   width: 100%;
   overflow: hidden;
-  padding: 6px 0 10px;
+  padding: 5px 0 8px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-marquee-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.sl-marquee-viewport.is-dragging .sl-strip-item {
+  cursor: grabbing;
 }
 
 .sl-marquee-track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: sl-marquee-left 44s linear infinite;
-}
-
-.sl-marquee-track.reverse {
-  animation: sl-marquee-right 40s linear infinite;
-}
-
-.sl-strip-rows[data-paused='true'] .sl-marquee-track,
-.sl-marquee-viewport:hover .sl-marquee-track,
-.sl-marquee-viewport:active .sl-marquee-track {
-  animation-play-state: paused;
 }
 
 .sl-marquee-group {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-right: 12px;
-}
-
-@keyframes sl-marquee-left {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes sl-marquee-right {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sl-marquee-track,
-  .sl-marquee-track.reverse {
-    animation: none;
-  }
+  gap: 11px;
+  padding-right: 11px;
 }
 
 .sl-strip-item {
   flex: 0 0 auto;
   width: auto;
-  height: 142px;
+  height: 124px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1381,17 +1358,258 @@
   align-self: center;
 }
 
-.sl-cal-couple {
+.sl-cal-couple-btn {
   position: absolute;
   left: 52%;
   bottom: -30px;
   transform: translateX(-50%);
   width: 138px;
-  height: auto;
-  z-index: 3;
-  pointer-events: none;
+  aspect-ratio: 783 / 775;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 4;
+  cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible;
+}
+
+.sl-cal-couple-btn:focus-visible {
+  outline: 1.5px dashed rgb(166 27 27 / 45%);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.sl-cal-couple-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
   filter: drop-shadow(0 3px 5px rgb(43 39 36 / 12%));
+  animation: sl-cal-idle-sway 3.2s ease-in-out infinite;
+}
+
+.sl-cal-couple-stage.is-popping {
+  animation:
+    sl-runner-bounce 420ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    sl-cal-idle-sway 3.2s ease-in-out 420ms infinite;
+}
+
+.sl-cal-couple-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* Base body: clips out the bride's bouquet arm (left) & groom's outer waving arm (right) */
+.sl-cal-couple-body {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 45%,
+    85% 47%,
+    85% 56%,
+    89% 66%,
+    90% 75%,
+    100% 75%,
+    100% 100%,
+    0% 100%,
+    0% 81%,
+    18.5% 81%,
+    16% 71%,
+    20% 63%,
+    21.5% 56%,
+    0% 56%
+  );
+}
+
+/* Bride's outer arm + bouquet gently waving */
+.sl-cal-couple-bride-arm {
+  clip-path: polygon(0% 56%, 21.5% 56%, 20% 63%, 16% 71%, 18.5% 81%, 0% 81%);
+  transform-origin: 21% 58%;
+  animation: sl-cal-bride-wave 2.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Groom's outer arm raised up and waving warmly */
+.sl-cal-couple-groom-arm {
+  clip-path: polygon(84.5% 46.5%, 100% 45%, 100% 74.5%, 90.5% 74.5%, 89% 66%, 85% 56%);
+  transform-origin: 85.5% 49.5%;
+  animation: sl-cal-groom-wave 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sl-cal-wave-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.72;
+  animation: sl-cal-wave-marks 1.8s ease-in-out infinite;
+}
+
+.sl-cal-couple-btn.is-cheering .sl-cal-couple-groom-arm {
+  animation: sl-cal-groom-wave-fast 340ms ease-in-out infinite;
+}
+
+.sl-cal-couple-btn.is-cheering .sl-cal-couple-bride-arm {
+  animation: sl-cal-bride-wave-fast 380ms ease-in-out infinite;
+}
+
+.sl-cal-couple-btn.is-cheering .sl-cal-wave-marks {
+  animation: sl-cal-wave-marks 340ms ease-in-out infinite;
+}
+
+@keyframes sl-cal-idle-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+}
+
+@keyframes sl-cal-groom-wave {
+  0%,
+  100% {
+    transform: rotate(-112deg);
+  }
+  25% {
+    transform: rotate(-134deg);
+  }
+  50% {
+    transform: rotate(-110deg);
+  }
+  75% {
+    transform: rotate(-132deg);
+  }
+}
+
+@keyframes sl-cal-groom-wave-fast {
+  0%,
+  100% {
+    transform: rotate(-106deg);
+  }
+  50% {
+    transform: rotate(-140deg);
+  }
+}
+
+@keyframes sl-cal-bride-wave {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes sl-cal-bride-wave-fast {
+  0%,
+  100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes sl-cal-wave-marks {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.92) translate(0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06) translate(2px, -2px);
+  }
+}
+
+.sl-cal-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fffdf9;
+  border: 1.2px solid rgb(166 27 27 / 36%);
+  color: var(--crimson);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(43 39 36 / 12%);
+  pointer-events: none;
+  z-index: 6;
+  transform: translateX(-50%) rotate(-14deg);
+  animation: sl-cal-bubble-pop 2.4s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.sl-cal-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4.5px;
+  width: 7px;
+  height: 7px;
+  background: #fffdf9;
+  border-right: 1.2px solid rgb(166 27 27 / 36%);
+  border-bottom: 1.2px solid rgb(166 27 27 / 36%);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@keyframes sl-cal-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) rotate(-14deg) scale(0.75);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) rotate(-14deg) scale(1.04);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) rotate(-14deg) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px) rotate(-14deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px) rotate(-14deg) scale(0.95);
+  }
+}
+
+.sl-cal-hearts {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-cal-couple-stage,
+  .sl-cal-couple-bride-arm,
+  .sl-cal-couple-groom-arm,
+  .sl-cal-wave-marks {
+    animation: none;
+  }
+  .sl-cal-couple-groom-arm {
+    transform: rotate(-102deg);
+  }
 }
 
 .sl-date-photo,
@@ -1603,6 +1821,10 @@
   color: var(--crimson);
 }
 
+.sl-rsvp-section .attendance-card label.form-label-optional::before {
+  content: none;
+}
+
 .sl-rsvp-section .form-input {
   margin-top: 0;
   border: 1px solid #e5ded4;
@@ -1612,7 +1834,47 @@
   box-shadow: 0 2px 8px rgb(43 39 36 / 4%);
 }
 
-.sl-rsvp-section .attendance-card button {
+.sl-rsvp-section .form-textarea {
+  min-height: 86px;
+  line-height: 1.65;
+  resize: vertical;
+  display: block;
+}
+
+.sl-rsvp-section .form-choice-group {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.sl-rsvp-section .attendance-card .form-choice-btn {
+  margin-top: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #e5ded4;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  box-shadow: 0 2px 8px rgb(43 39 36 / 4%);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.sl-rsvp-section .attendance-card .form-choice-btn:hover {
+  background: #fdf9f5;
+  border-color: rgb(166 27 27 / 36%);
+}
+
+.sl-rsvp-section .attendance-card .form-choice-btn[data-selected='true'] {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgb(166 27 27 / 22%);
+}
+
+.sl-rsvp-section .attendance-card button[type='submit'] {
   margin-top: 6px;
   border-radius: 10px;
   padding: 13px;
@@ -1625,7 +1887,7 @@
   transition: background-color 180ms ease;
 }
 
-.sl-rsvp-section .attendance-card button:hover {
+.sl-rsvp-section .attendance-card button[type='submit']:hover {
   background: var(--crimson-dark);
 }
 

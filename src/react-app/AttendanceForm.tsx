@@ -8,8 +8,11 @@ interface AttendanceFormProps {
 
 export function AttendanceForm({ renderPeeking }: AttendanceFormProps = {}) {
   const nameId = useId()
+  const attendingId = useId()
   const countId = useId()
+  const noteId = useId()
   const [nameValue, setNameValue] = useState('')
+  const [attending, setAttending] = useState<boolean | null>(null)
   const [isFocused, setIsFocused] = useState(false)
   const [message, setMessage] = useState('')
   const [requestState, setRequestState] = useState<RequestState>('idle')
@@ -22,9 +25,23 @@ export function AttendanceForm({ renderPeeking }: AttendanceFormProps = {}) {
 
     const formData = new FormData(event.currentTarget)
     const name = String(formData.get('name') ?? '').trim()
-    const attendanceCount = Number(formData.get('attendanceCount'))
+    const attendanceCount = attending === true ? Number(formData.get('attendanceCount')) : null
+    const note = String(formData.get('note') ?? '').trim()
     if (!name) {
       setMessage('请输入姓名。')
+      setRequestState('error')
+      return
+    }
+    if (
+      attending === true &&
+      (attendanceCount === null || !Number.isInteger(attendanceCount) || attendanceCount < 1 || attendanceCount > 999)
+    ) {
+      setMessage('出席人数须为 1 到 999 之间的整数。')
+      setRequestState('error')
+      return
+    }
+    if (note.length > 500) {
+      setMessage('留言最多 500 个字符。')
       setRequestState('error')
       return
     }
@@ -36,7 +53,7 @@ export function AttendanceForm({ renderPeeking }: AttendanceFormProps = {}) {
       const response = await fetch('/api/hello', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, attendanceCount }),
+        body: JSON.stringify({ name, attending, attendanceCount, note }),
       })
       const data: { message?: string } = await response.json()
       if (!response.ok) throw new Error(data.message || '提交失败，请稍后重试。')
@@ -81,11 +98,59 @@ export function AttendanceForm({ renderPeeking }: AttendanceFormProps = {}) {
           </div>
         </div>
         <div>
-          <label htmlFor={countId}>出席人数</label>
-          <input id={countId} name="attendanceCount" type="number" min={1} max={999} step={1} defaultValue={1} required className={inputClassName} />
+          <label id={attendingId} className="form-label-optional">是否出席</label>
+          <div className="form-choice-group" role="radiogroup" aria-labelledby={attendingId}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={attending === true}
+              className="form-choice-btn"
+              data-selected={attending === true ? 'true' : 'false'}
+              onClick={() => setAttending(prev => (prev === true ? null : true))}
+            >
+              是
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={attending === false}
+              className="form-choice-btn"
+              data-selected={attending === false ? 'true' : 'false'}
+              onClick={() => setAttending(prev => (prev === false ? null : false))}
+            >
+              否
+            </button>
+          </div>
         </div>
-        <button type="submit" disabled={requestState === 'loading'}>
-            {requestState === 'loading' ? '提交中...' : '提交'}
+        {attending === true && (
+          <div>
+            <label htmlFor={countId}>出席人数</label>
+            <input
+              id={countId}
+              name="attendanceCount"
+              type="number"
+              min={1}
+              max={999}
+              step={1}
+              defaultValue={1}
+              required
+              className={inputClassName}
+            />
+          </div>
+        )}
+        <div>
+          <label htmlFor={noteId} className="form-label-optional">留言</label>
+          <textarea
+            id={noteId}
+            name="note"
+            rows={3}
+            maxLength={500}
+            placeholder="写下想对我们说的祝福吧"
+            className={`${inputClassName} form-textarea`}
+          />
+        </div>
+        <button type="submit" className="form-submit-btn" disabled={requestState === 'loading'}>
+          {requestState === 'loading' ? '提交中...' : '提交'}
         </button>
         <div className={`form-status ${requestState}`} role="status" aria-live="polite">
           {message}

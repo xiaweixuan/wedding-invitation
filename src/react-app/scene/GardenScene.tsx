@@ -4,6 +4,16 @@ import { invitation } from '../invitation'
 import { GalleryCorridor } from './GalleryCorridor'
 import './GardenScene.css'
 
+type WeixinJSBridge = {
+  invoke: (api: string, params: Record<string, unknown>, callback: () => void) => void
+}
+
+declare global {
+  interface Window {
+    WeixinJSBridge?: WeixinJSBridge
+  }
+}
+
 type Props = {
   children?: ReactNode
 }
@@ -179,42 +189,77 @@ export function GardenScene({ children }: Props) {
   const tryPlayBgm = useCallback(() => {
     const audio = audioRef.current
     if (!audio || !invitation.bgm || userMutedRef.current || !audio.paused) return
-    void audio.play().catch(() => {})
+    audio.muted = false
+    const playPromise = audio.play()
+    if (playPromise) {
+      playPromise.then(() => setMusicPlaying(true)).catch(() => {})
+    }
   }, [])
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !invitation.bgm) return
 
-    const onPlay = () => setMusicPlaying(true)
+    const detachGestureListeners = () => {
+      window.removeEventListener('click', onFirstGesture, true)
+      window.removeEventListener('touchend', onFirstGesture, true)
+      window.removeEventListener('touchstart', onFirstGesture, true)
+      window.removeEventListener('pointerdown', onFirstGesture, true)
+      window.removeEventListener('keydown', onFirstGesture, true)
+    }
+
+    const onPlay = () => {
+      setMusicPlaying(true)
+      detachGestureListeners()
+    }
     const onPause = () => setMusicPlaying(false)
+    const onCanPlay = () => tryPlayBgm()
+
+    const onWeixinReady = () => {
+      if (window.WeixinJSBridge?.invoke) {
+        window.WeixinJSBridge.invoke('getNetworkType', {}, tryPlayBgm)
+      }
+      tryPlayBgm()
+    }
+
+    // Unlock audio on first user gesture anywhere outside the music toggle button
+    const onFirstGesture = (event: Event) => {
+      const target = event.target as HTMLElement | null
+      if (target?.closest('.portal-ring')) return
+      if (userMutedRef.current) {
+        detachGestureListeners()
+        return
+      }
+      tryPlayBgm()
+    }
+
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
+    audio.addEventListener('canplay', onCanPlay)
 
-    // Attempt immediate autoplay (succeeds in WeChat / permissive browsers)
+    // 1. Immediate autoplay attempt (works in permissive browsers & returning visits)
     tryPlayBgm()
 
-    // Unlock audio on WeChat WebView ready or first user gesture anywhere on page
-    const onFirstGesture = () => {
-      tryPlayBgm()
-      if (!audio.paused || userMutedRef.current) {
-        window.removeEventListener('pointerdown', onFirstGesture)
-        window.removeEventListener('touchstart', onFirstGesture)
-        window.removeEventListener('keydown', onFirstGesture)
-      }
+    // 2. WeChat WebView iOS/Android autoplay (both already-ready and pending-ready)
+    if (window.WeixinJSBridge) {
+      onWeixinReady()
+    } else {
+      document.addEventListener('WeixinJSBridgeReady', onWeixinReady)
     }
-    document.addEventListener('WeixinJSBridgeReady', tryPlayBgm)
-    window.addEventListener('pointerdown', onFirstGesture, { passive: true })
-    window.addEventListener('touchstart', onFirstGesture, { passive: true })
-    window.addEventListener('keydown', onFirstGesture)
+
+    // 3. Fallback for browsers that block unmuted autoplay until the first user gesture
+    window.addEventListener('click', onFirstGesture, { capture: true, passive: true })
+    window.addEventListener('touchend', onFirstGesture, { capture: true, passive: true })
+    window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true })
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true })
+    window.addEventListener('keydown', onFirstGesture, { capture: true })
 
     return () => {
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
-      document.removeEventListener('WeixinJSBridgeReady', tryPlayBgm)
-      window.removeEventListener('pointerdown', onFirstGesture)
-      window.removeEventListener('touchstart', onFirstGesture)
-      window.removeEventListener('keydown', onFirstGesture)
+      audio.removeEventListener('canplay', onCanPlay)
+      document.removeEventListener('WeixinJSBridgeReady', onWeixinReady)
+      detachGestureListeners()
     }
   }, [tryPlayBgm])
 
@@ -317,7 +362,7 @@ export function GardenScene({ children }: Props) {
         </div>
 
         {invitation.bgm && (
-          <audio ref={audioRef} src={invitation.bgm} loop playsInline preload="metadata" />
+          <audio ref={audioRef} src={invitation.bgm} autoPlay loop playsInline preload="auto" />
         )}
       </div>
 

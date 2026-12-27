@@ -48,7 +48,7 @@
   pointer-events: auto;
   background: var(--paper);
 }
-.loading::after {
+.backdrop .loading::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -56,8 +56,8 @@
   mask: url('../assets/cover/pair.svg') center / var(--mark) auto no-repeat;
   animation: breathe 1.5s ease-in-out infinite;
 }
-.loading[data-ready=true] { animation: reveal .8s .5s ease-in-out forwards; pointer-events: none; }
-.loading[data-ready=true]::after { animation-iteration-count: 1; }
+.backdrop .loading[data-ready=true] { animation: reveal .8s .5s ease-in-out forwards; pointer-events: none; }
+.backdrop .loading[data-ready=true]::after { animation-iteration-count: 1; }
 @keyframes breathe { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @keyframes reveal { to { opacity: 0; visibility: hidden; } }
 
@@ -92,6 +92,6 @@
   .cover { --brightness: .65; --paper: #171717; --ink: #f4f4f1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .continue svg, .loading::after { animation: none; }
-  .loading[data-ready=true] { display: none; }
+  .continue svg, .backdrop .loading::after { animation: none; }
+  .backdrop .loading[data-ready=true] { display: none; }
 }
