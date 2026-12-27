@@ -994,22 +994,31 @@
 
 .sl-polaroid {
   position: relative;
-  width: 82%;
-  filter: drop-shadow(0 4px 10px rgb(43 39 36 / 13%));
+  width: calc(100% + 48px);
+  margin: -10px -24px 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 80%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 14%,
+    #000 80%,
+    transparent 100%
+  );
 }
 
 .sl-polaroid img {
   width: 100%;
-  aspect-ratio: 3 / 3.8;
+  aspect-ratio: 4 / 4.3;
   object-fit: cover;
+  object-position: center 80%;
   display: block;
-}
-
-.sl-polaroid-sparkles {
-  position: absolute;
-  right: -12px;
-  bottom: -8px;
-  width: 54px;
 }
 
 /* 8. Staggered Horizontal Pair */
@@ -1263,85 +1272,126 @@
   opacity: 0.88;
 }
 
-.sl-calendar {
-  width: 100%;
-  max-width: 320px;
-  margin-top: 32px;
-  text-align: center;
-}
-
-.sl-cal-header {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--crimson);
-  margin-bottom: 14px;
-}
-
-.sl-cal-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  font-size: 13px;
-  color: var(--crimson);
-  margin-bottom: 10px;
-}
-
-.sl-cal-grid-wrap {
-  position: relative;
-  padding: 6px 0;
-}
-
-.sl-cal-watermark {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 84px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: rgb(166 27 27 / 9%);
-  pointer-events: none;
-  user-select: none;
-}
-
-.sl-cal-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  row-gap: 10px;
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.sl-cal-day {
-  width: 30px;
-  height: 30px;
-  margin: 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.sl-cal-day.active {
-  background: var(--crimson);
-  color: #ffffff;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgb(166 27 27 / 32%);
-}
-
 .sl-cal-sub {
-  margin: 18px 0 4px;
-  font-size: 14px;
-  letter-spacing: 0.1em;
+  margin: 22px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   color: var(--ink);
 }
 
 .sl-cal-lunar {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--muted);
+}
+
+.sl-cal-stage {
+  position: relative;
+  width: calc(100% + 48px);
+  margin: 14px -24px 0;
+  height: 375px;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 6%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.sl-cal-tilt {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 474px;
+  transform: translate(-50%, -50%) rotate(17deg);
+}
+
+.sl-cal-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgb(166 27 27 / 22%);
+  border-left: 1px solid rgb(166 27 27 / 22%);
+}
+
+.sl-cal-cell {
+  position: relative;
+  min-height: 168px;
+  padding: 10px 10px 12px;
+  border-right: 1px solid rgb(166 27 27 / 22%);
+  border-bottom: 1px solid rgb(166 27 27 / 22%);
+  text-align: left;
+  color: var(--crimson);
+}
+
+.sl-cal-cell-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sl-cal-num {
+  position: relative;
+  display: inline-block;
+  font-family: 'Bodoni Moda', 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(166 27 27 / 88%);
+}
+
+.sl-cal-num-hit {
+  padding: 2px 6px;
+}
+
+.sl-cal-circle {
+  position: absolute;
+  left: -12px;
+  top: -13px;
+  width: 68px;
+  height: 52px;
+  color: rgb(166 27 27 / 82%);
+  pointer-events: none;
+}
+
+.sl-cal-month {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: rgb(166 27 27 / 72%);
+}
+
+.sl-cal-sun {
+  width: 20px;
+  height: 20px;
+  color: rgb(166 27 27 / 72%);
+  align-self: center;
+}
+
+.sl-cal-couple {
+  position: absolute;
+  left: 52%;
+  bottom: -30px;
+  transform: translateX(-50%);
+  width: 138px;
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 5px rgb(43 39 36 / 12%));
 }
 
 .sl-date-photo,
@@ -1367,115 +1417,112 @@
 }
 
 .sl-map-card {
-  width: 92%;
-  background: #ffffff;
-  border-radius: 14px;
-  padding: 8px;
-  box-shadow: 0 10px 28px rgb(43 39 36 / 10%);
+  width: calc(100% + 48px);
+  margin: 6px -24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
 }
 
 .sl-map-canvas {
   position: relative;
+  display: block;
   width: 100%;
-  height: 176px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #eef3ed;
+  aspect-ratio: 3 / 2;
+  overflow: visible;
+  background: transparent;
+  text-decoration: none;
 }
 
-.sl-map-park {
+.sl-map-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sl-map-road-tag {
   position: absolute;
-  right: 8%;
-  bottom: 12%;
-  width: 42%;
-  height: 46%;
-  border-radius: 26% 74% 64% 36%;
-  background: #d5e6cf;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-shadow:
+    0 0 3px #f6f5f2,
+    0 0 6px #f6f5f2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
 
-.sl-map-road {
+.sl-map-road-tag.vertical {
+  writing-mode: vertical-rl;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  letter-spacing: 0.14em;
+}
+
+.sl-map-park-tag {
   position: absolute;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px #dce3db;
-}
-
-.sl-map-road.r1 {
-  left: -10%;
-  right: -10%;
-  top: 48%;
-  height: 14px;
-  transform: rotate(-8deg);
-}
-
-.sl-map-road.r2 {
-  top: -10%;
-  bottom: -10%;
-  left: 36%;
-  width: 12px;
-  transform: rotate(12deg);
-}
-
-.sl-map-road.r3 {
-  left: -10%;
-  right: -10%;
-  top: 76%;
-  height: 9px;
-  transform: rotate(6deg);
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-shadow:
+    0 0 3px #f6f5f2,
+    0 0 6px #f6f5f2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
 
 .sl-map-pin {
   position: absolute;
-  left: 50%;
-  top: 46%;
+  left: 49%;
+  top: 55%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-}
-
-.sl-pin-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--crimson);
-  border: 3px solid #ffffff;
-  box-shadow: 0 4px 12px rgb(166 27 27 / 38%);
+  pointer-events: none;
 }
 
 .sl-pin-label {
-  padding: 3px 10px;
-  background: #ffffff;
+  padding: 2.5px 10px;
+  background: rgb(255 253 249 / 94%);
+  border: 1px solid rgb(166 27 27 / 24%);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  color: var(--ink);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  letter-spacing: 0.06em;
+  color: var(--crimson);
+  box-shadow: 0 3px 10px rgb(43 39 36 / 14%);
   white-space: nowrap;
 }
 
-.sl-map-footer {
-  display: flex;
+.sl-map-nav-pill {
+  margin-top: 8px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 6px 4px;
-}
-
-.sl-map-brand {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.sl-map-nav-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #23a261;
-  color: #ffffff;
-  display: grid;
-  place-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgb(166 27 27 / 22%);
+  background: rgb(255 253 249 / 76%);
+  color: var(--crimson);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgb(35 162 97 / 32%);
+  box-shadow: 0 3px 10px rgb(43 39 36 / 6%);
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.sl-map-nav-pill:active {
+  transform: scale(0.97);
 }
 
 /* 12. RSVP Form Overrides matching the crimson scrapbook style */

@@ -3,6 +3,7 @@ import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleBoy2 from '../assets/sheet/doodle-boy-2.png'
 import doodleBoy3 from '../assets/sheet/doodle-boy-3.png'
+import doodleCalendarSitting from '../assets/sheet/doodle-calendar-sitting.png'
 import doodleGirl from '../assets/sheet/doodle-girl.png'
 import doodleGirl2 from '../assets/sheet/doodle-girl-2.png'
 import doodleGirl3 from '../assets/sheet/doodle-girl-3.png'
@@ -12,6 +13,7 @@ import doodlePeekingHappy from '../assets/sheet/doodle-peeking-happy.png'
 import doodleRunning from '../assets/sheet/doodle-running.png'
 import doodleStudents from '../assets/sheet/doodle-students.png'
 import patioSketch from '../assets/sheet/patio-sketch.png'
+import venueMap from '../assets/sheet/venue-map.png'
 import { invitation } from '../invitation'
 import './SummerLoveSheet.css'
 
@@ -96,16 +98,6 @@ function HeartBubbleDoodle({ className = '' }: { className?: string }) {
       <ellipse cx="38" cy="21" rx="16" ry="13" fill="#fffaf2" stroke="#2b2724" strokeWidth="1.4" />
       <path d="M38 27 C38 27, 30 22, 30 17.5 C30 14.8, 32.2 13.5, 34.4 13.5 C36 13.5, 37.4 14.4, 38 15.6 C38.6 14.4, 40 13.5, 41.6 13.5 C43.8 13.5, 46 14.8, 46 17.5 C46 22, 38 27, 38 27 Z" fill="#a61b1b" />
       <path d="M56 8 L57.5 11.5 L61 13 L57.5 14.5 L56 18 L54.5 14.5 L51 13 L54.5 11.5 Z" fill="#a61b1b" opacity="0.8" />
-    </svg>
-  )
-}
-
-function SparkleTrioDoodle({ className = '' }: { className?: string }) {
-  return (
-    <svg className={`doodle-sparkles ${className}`} viewBox="0 0 64 56" fill="none" aria-hidden="true">
-      <path d="M22 6 Q24 20 38 22 Q24 24 22 38 Q20 24 6 22 Q20 20 22 6 Z" fill="#f2b6c6" />
-      <path d="M46 18 Q47.5 27 56 28.5 Q47.5 30 46 39 Q44.5 30 36 28.5 Q44.5 27 46 18 Z" fill="#9cd3cb" />
-      <path d="M34 34 Q35 41 42 42 Q35 43 34 50 Q33 43 26 42 Q33 41 34 34 Z" fill="#c7b2e2" />
     </svg>
   )
 }
@@ -431,25 +423,6 @@ export function SummerLoveSheet() {
       window.removeEventListener('resize', onScroll)
     }
   }, [])
-
-  // Build calendar cells dynamically from invitation.weddingDateISO (Monday-first week)
-  const calendar = useMemo(() => {
-    const year = targetDate.getFullYear()
-    const monthIndex = targetDate.getMonth()
-    const activeDay = targetDate.getDate()
-    const firstWeekday = (new Date(year, monthIndex, 1).getDay() + 6) % 7 // 0 = Mon .. 6 = Sun
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
-    const cells: Array<number | null> = []
-    for (let i = 0; i < firstWeekday; i++) cells.push(null)
-    for (let d = 1; d <= daysInMonth; d++) cells.push(d)
-    return {
-      year,
-      monthStr: String(monthIndex + 1).padStart(2, '0'),
-      dayStr: String(activeDay).padStart(2, '0'),
-      activeDay,
-      cells,
-    }
-  }, [targetDate])
 
   const p = invitation.sheetPhotos
   const stripMid = Math.ceil(p.collageStrip.length / 2)
@@ -827,10 +800,7 @@ export function SummerLoveSheet() {
         </div>
 
         <div className="sl-polaroid" data-reveal="">
-          <div className="sl-deckled-paper sl-deckled-polaroid">
-            <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
-          </div>
-          <SparkleTrioDoodle className="sl-polaroid-sparkles" />
+          <img src={p.polaroid} alt="雪中漫步留影" draggable={false} />
         </div>
       </section>
 
@@ -926,32 +896,83 @@ export function SummerLoveSheet() {
           })}
         </div>
 
-        <div className="sl-calendar" data-reveal="">
-          <div className="sl-cal-header">
-            {calendar.monthStr} / {calendar.dayStr}
-          </div>
-          <div className="sl-cal-weekdays">
-            {['一', '二', '三', '四', '五', '六', '日'].map(d => (
-              <span key={d}>{d}</span>
-            ))}
-          </div>
-          <div className="sl-cal-grid-wrap">
-            <span className="sl-cal-watermark" aria-hidden="true">
-              {calendar.year}
-            </span>
-            <div className="sl-cal-grid">
-              {calendar.cells.map((day, idx) => (
-                <span
-                  key={idx}
-                  className={day === calendar.activeDay ? 'sl-cal-day active' : 'sl-cal-day'}
-                >
-                  {day ?? ''}
-                </span>
-              ))}
+        <p className="sl-cal-sub" data-reveal="">{invitation.dateLabel}</p>
+        <p className="sl-cal-lunar" data-reveal="delay">{invitation.lunarLabel}</p>
+
+        <div className="sl-cal-stage" data-reveal="" aria-label="2027年3月27日 婚礼日历">
+          <div className="sl-cal-tilt">
+            <div className="sl-cal-board">
+              {/* Row 1: 26 March · 27 (Circled Wedding Day + Couple sitting on bottom line) · 28 */}
+              <div className="sl-cal-cell">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num">26</span>
+                  <span className="sl-cal-month" lang="en">March</span>
+                </div>
+              </div>
+
+              <div className="sl-cal-cell sl-cal-cell-wedding">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num sl-cal-num-hit">
+                    27
+                    <svg className="sl-cal-circle" viewBox="0 0 88 64" fill="none" aria-hidden="true">
+                      <path
+                        d="M16 26 C18 11, 56 8, 72 19 C84 28, 78 49, 54 54 C28 59, 8 46, 12 31 C16 17, 48 13, 68 23 C79 29, 73 46, 51 50"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M36 9 C36 6.5, 39.2 6, 40 8.2 C40.8 6, 44 6.5, 44 9 C44 11.8, 40 14.2, 40 14.2 C40 14.2, 36 11.8, 36 9 Z"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        fill="none"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <img
+                  src={doodleCalendarSitting}
+                  alt="手绘新娘新郎坐在27日格子边沿"
+                  className="sl-cal-couple"
+                  draggable={false}
+                />
+              </div>
+
+              <div className="sl-cal-cell">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num">28</span>
+                </div>
+              </div>
+
+              {/* Row 2: 29 (sun doodle) · 30 · 31 */}
+              <div className="sl-cal-cell">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num">29</span>
+                  <svg className="sl-cal-sun" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <circle cx="14" cy="14" r="4.6" stroke="currentColor" strokeWidth="1.5" />
+                    <path
+                      d="M14 4.2V6.8 M14 21.2V23.8 M4.2 14H6.8 M21.2 14H23.8 M7.1 7.1L9 9 M19 19L20.9 20.9 M20.9 7.1L19 9 M9 19L7.1 20.9"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="sl-cal-cell">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num">30</span>
+                </div>
+              </div>
+
+              <div className="sl-cal-cell">
+                <div className="sl-cal-cell-head">
+                  <span className="sl-cal-num">31</span>
+                </div>
+              </div>
             </div>
           </div>
-          <p className="sl-cal-sub">{invitation.dateLabel}</p>
-          <p className="sl-cal-lunar">{invitation.lunarLabel}</p>
         </div>
       </section>
 
@@ -966,30 +987,53 @@ export function SummerLoveSheet() {
         <p className="sl-venue-address" data-reveal="delay">{invitation.venue.address}</p>
 
         <div className="sl-map-card" data-reveal="">
-          <div className="sl-map-canvas" aria-hidden="true">
-            <div className="sl-map-road r1" />
-            <div className="sl-map-road r2" />
-            <div className="sl-map-road r3" />
-            <div className="sl-map-park" />
+          <a
+            href={invitation.venue.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="sl-map-canvas"
+            aria-label={`打开高德地图导航前往${invitation.venue.name}`}
+          >
+            <img
+              src={venueMap}
+              alt={`${invitation.venue.name}手绘周边地图`}
+              className="sl-map-art"
+              draggable={false}
+            />
+            <span className="sl-map-road-tag" style={{ left: '50%', top: '14.5%' }}>
+              渤海西路
+            </span>
+            <span className="sl-map-road-tag" style={{ left: '25%', top: '48.5%' }}>
+              中心路
+            </span>
+            <span className="sl-map-road-tag vertical" style={{ left: '41.5%', top: '34%' }}>
+              神华大街
+            </span>
+            <span className="sl-map-road-tag vertical" style={{ left: '59%', top: '26%' }}>
+              幸福大街
+            </span>
+            <span className="sl-map-road-tag" style={{ left: '68%', top: '72.5%' }}>
+              沧海路
+            </span>
+            <span className="sl-map-park-tag" style={{ left: '60%', top: '87%' }}>
+              南海公园
+            </span>
             <div className="sl-map-pin">
-              <span className="sl-pin-dot" />
               <span className="sl-pin-label">{invitation.venue.name}</span>
             </div>
-          </div>
-          <div className="sl-map-footer">
-            <span className="sl-map-brand">高德地图</span>
-            <a
-              href={invitation.venue.mapUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="sl-map-nav-btn"
-              aria-label={`导航前往${invitation.venue.name}`}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" fill="currentColor" />
-              </svg>
-            </a>
-          </div>
+          </a>
+          <a
+            href={invitation.venue.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="sl-map-nav-pill"
+            aria-label={`高德地图导航前往${invitation.venue.name}`}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71L12 2z" fill="currentColor" />
+            </svg>
+            <span>高德地图 · 点击导航</span>
+          </a>
         </div>
       </section>
 
