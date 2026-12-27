@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleBoy2 from '../assets/sheet/doodle-boy-2.png'
@@ -7,6 +7,8 @@ import doodleGirl from '../assets/sheet/doodle-girl.png'
 import doodleGirl2 from '../assets/sheet/doodle-girl-2.png'
 import doodleGirl3 from '../assets/sheet/doodle-girl-3.png'
 import doodleLift from '../assets/sheet/doodle-lift.png'
+import doodlePeeking from '../assets/sheet/doodle-peeking.png'
+import doodlePeekingHappy from '../assets/sheet/doodle-peeking-happy.png'
 import doodleRunning from '../assets/sheet/doodle-running.png'
 import doodleStudents from '../assets/sheet/doodle-students.png'
 import patioSketch from '../assets/sheet/patio-sketch.png'
@@ -243,16 +245,68 @@ function FeaturePhotoDeck({ photos }: { photos: string[] }) {
   )
 }
 
+const HEART_COLORS = ['#d9383a', '#e85d75', '#f28ca0', '#b8252a', '#ef6c7a']
+
+interface FloatingHeart {
+  id: number
+  startX: number
+  startY: number
+  dx: number
+  dy: number
+  rot: number
+  scale: number
+  delay: number
+  color: string
+}
+
 export function SummerLoveSheet() {
   const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
   const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
   const [lampOn, setLampOn] = useState(false)
   const [activeStop, setActiveStop] = useState(0)
   const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
+  const [runnerHearts, setRunnerHearts] = useState<FloatingHeart[]>([])
+  const [runnerPopCount, setRunnerPopCount] = useState(0)
+  const heartIdRef = useRef(0)
+  const heartTimersRef = useRef<number[]>([])
   const journeyRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const progressPathRef = useRef<SVGPathElement>(null)
-  const runnerRef = useRef<HTMLDivElement>(null)
+  const runnerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const timers = heartTimersRef.current
+    return () => {
+      timers.forEach(id => window.clearTimeout(id))
+    }
+  }, [])
+
+  function triggerRunnerHearts() {
+    setRunnerPopCount(c => c + 1)
+    const count = 7
+    const batch: FloatingHeart[] = Array.from({ length: count }, (_, i) => {
+      const spread = (i - (count - 1) / 2) / ((count - 1) / 2) // -1 .. 1
+      const jitterX = (Math.random() - 0.5) * 18
+      return {
+        id: ++heartIdRef.current,
+        startX: 50 + spread * 24 + (Math.random() - 0.5) * 10,
+        startY: 22 + (Math.random() - 0.5) * 16,
+        dx: spread * 38 + jitterX,
+        dy: -(52 + Math.random() * 44),
+        rot: spread * 22 + (Math.random() - 0.5) * 24,
+        scale: 0.72 + Math.random() * 0.52,
+        delay: i * 42 + Math.random() * 30,
+        color: HEART_COLORS[(heartIdRef.current + i) % HEART_COLORS.length],
+      }
+    })
+    setRunnerHearts(prev => [...prev.slice(-28), ...batch])
+    const ids = new Set(batch.map(h => h.id))
+    const tid = window.setTimeout(() => {
+      setRunnerHearts(prev => prev.filter(h => !ids.has(h.id)))
+      heartTimersRef.current = heartTimersRef.current.filter(t => t !== tid)
+    }, 1350)
+    heartTimersRef.current.push(tid)
+  }
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -503,11 +557,12 @@ export function SummerLoveSheet() {
 
         <div ref={journeyRef} className="sl-journey">
           {/* Left rail: winding hand-drawn S-curve path with the hand-holding couple running along it */}
-          <div className="sl-journey-rail" aria-hidden="true">
+          <div className="sl-journey-rail">
             <svg
               className="sl-journey-svg"
               viewBox="0 0 100 600"
               preserveAspectRatio="none"
+              aria-hidden="true"
             >
               <path
                 ref={pathRef}
@@ -540,29 +595,68 @@ export function SummerLoveSheet() {
                 className={`sl-journey-node ${activeStop >= 2 ? 'reached' : ''}`}
               />
             </svg>
-            <div ref={runnerRef} className="sl-journey-runner">
-              <img
-                src={doodleStudents}
-                alt=""
-                className="sl-runner-sprite"
-                data-active={activeStop === 0 ? 'true' : 'false'}
-                draggable={false}
-              />
-              <img
-                src={doodleRunning}
-                alt=""
-                className="sl-runner-sprite"
-                data-active={activeStop === 1 ? 'true' : 'false'}
-                draggable={false}
-              />
-              <img
-                src={doodleLift}
-                alt=""
-                className="sl-runner-sprite sl-runner-lift"
-                data-active={activeStop === 2 ? 'true' : 'false'}
-                draggable={false}
-              />
-            </div>
+            <button
+              ref={runnerRef}
+              type="button"
+              className="sl-journey-runner"
+              onClick={triggerRunnerHearts}
+              aria-label="点击小人冒出小心心"
+            >
+              <span
+                key={runnerPopCount}
+                className={`sl-runner-body ${runnerPopCount > 0 ? 'is-popping' : ''}`}
+              >
+                <img
+                  src={doodleStudents}
+                  alt=""
+                  className="sl-runner-sprite"
+                  data-active={activeStop === 0 ? 'true' : 'false'}
+                  draggable={false}
+                />
+                <img
+                  src={doodleRunning}
+                  alt=""
+                  className="sl-runner-sprite"
+                  data-active={activeStop === 1 ? 'true' : 'false'}
+                  draggable={false}
+                />
+                <img
+                  src={doodleLift}
+                  alt=""
+                  className="sl-runner-sprite sl-runner-lift"
+                  data-active={activeStop === 2 ? 'true' : 'false'}
+                  draggable={false}
+                />
+              </span>
+              {runnerHearts.length > 0 && (
+                <span className="sl-runner-hearts" aria-hidden="true">
+                  {runnerHearts.map(h => (
+                    <svg
+                      key={h.id}
+                      className="sl-float-heart"
+                      viewBox="0 0 24 24"
+                      style={
+                        {
+                          left: `${h.startX}%`,
+                          top: `${h.startY}%`,
+                          '--heart-dx': `${h.dx.toFixed(1)}px`,
+                          '--heart-dy': `${h.dy.toFixed(1)}px`,
+                          '--heart-rot': `${h.rot.toFixed(1)}deg`,
+                          '--heart-scale': h.scale.toFixed(2),
+                          '--heart-delay': `${h.delay.toFixed(0)}ms`,
+                          color: h.color,
+                        } as CSSProperties
+                      }
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M12 20.4C11.4 19.9 4 14.3 4 8.9 4 6.1 6.2 4 8.8 4c1.6 0 2.7.9 3.2 2 .5-1.1 1.6-2 3.2-2C17.8 4 20 6.1 20 8.9c0 5.4-7.4 11-8 11.5Z"
+                      />
+                    </svg>
+                  ))}
+                </span>
+              )}
+            </button>
           </div>
 
           {/* Right column: 3 milestone chapters (相识 / 相恋 / 订婚) */}
@@ -737,10 +831,33 @@ export function SummerLoveSheet() {
 
       {/* 8. RSVP Form (connected to existing /api/hello backend) */}
       <section className="sl-block sl-rsvp-section">
-        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title sl-welcome-title" lang="en">
           <span>Welcome</span>
         </div>
-        <AttendanceForm />
+        <AttendanceForm
+          renderPeeking={happy => (
+            <span
+              className="sl-rsvp-peeking"
+              data-happy={happy ? 'true' : 'false'}
+              aria-hidden="true"
+            >
+              <img
+                src={doodlePeeking}
+                alt=""
+                className="sl-rsvp-peeking-img"
+                data-active={happy ? 'false' : 'true'}
+                draggable={false}
+              />
+              <img
+                src={doodlePeekingHappy}
+                alt=""
+                className="sl-rsvp-peeking-img"
+                data-active={happy ? 'true' : 'false'}
+                draggable={false}
+              />
+            </span>
+          )}
+        />
       </section>
 
       {/* 13. Closing Poem, Bottom Cutout & Red Footer */}
