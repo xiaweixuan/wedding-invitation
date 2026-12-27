@@ -298,6 +298,7 @@ export function SummerLoveSheet() {
   const heartTimersRef = useRef<number[]>([])
   const petalIdRef = useRef(0)
   const petalTimersRef = useRef<number[]>([])
+  const sheetRef = useRef<HTMLDivElement>(null)
   const journeyRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const progressPathRef = useRef<SVGPathElement>(null)
@@ -464,8 +465,41 @@ export function SummerLoveSheet() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [zoomedPhoto])
 
+  // Editorial scroll-reveal: smoothly glide each section upward & fade in as it enters view
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!sheet) return
+    const targets = Array.from(sheet.querySelectorAll<HTMLElement>('[data-reveal]'))
+    if (targets.length === 0) return
+
+    if (
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      targets.forEach(el => {
+        el.dataset.revealed = 'true'
+      })
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return
+          const el = entry.target as HTMLElement
+          el.dataset.revealed = 'true'
+          observer.unobserve(el)
+        })
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+    )
+
+    targets.forEach(el => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="sl-sheet">
+    <div ref={sheetRef} className="sl-sheet">
       {/* 1. Native-sticky Open-Envelope Hero (zero compositor jitter during scroll hold) */}
       <section className="sl-hero-track">
         <div className="sl-block sl-hero sl-hero-sticky">
@@ -553,7 +587,7 @@ export function SummerLoveSheet() {
       </section>
 
       {/* 2. Childhood / Couple Circular Cutouts & Names */}
-      <section className="sl-block sl-portraits">
+      <section className="sl-block sl-portraits" data-reveal="">
         <div className="sl-portrait-row">
           <div className="sl-portrait-col">
             <div className="sl-cutout-wrap">
@@ -580,7 +614,7 @@ export function SummerLoveSheet() {
       </section>
 
       {/* 3. Opening Greeting Copy with hand-drawn stop-motion couple stickers */}
-      <section className="sl-block sl-copy sl-copy-greeting">
+      <section className="sl-block sl-copy sl-copy-greeting" data-reveal="">
         <StopMotionDoodle
           frames={BOY_DOODLE_FRAMES}
           className="sl-greeting-doodle-tl"
@@ -598,19 +632,19 @@ export function SummerLoveSheet() {
       </section>
 
       {/* 4. Swipeable Right-Peeking Photo Card Deck + Corner Star & Music Doodles */}
-      <section className="sl-block sl-photo-single">
+      <section className="sl-block sl-photo-single" data-reveal="">
         <FeaturePhotoDeck photos={p.featureDeck} />
       </section>
 
       {/* 5. Scroll-Synced Winding-Path Relationship Timeline & Photo Collage */}
       <section className="sl-block sl-timeline">
-        <div className="sl-display-word sl-stories-title" lang="en">
+        <div className="sl-display-word sl-stories-title" lang="en" data-reveal="">
           <span>Our stor</span>
           <span className="star-i">ı</span>
           <span>es</span>
         </div>
 
-        <div className="sl-stories-intro">
+        <div className="sl-stories-intro" data-reveal="delay">
           <p>人的一生会遇到2920万人</p>
           <p>而我们在0.00487的概率下</p>
           <p>跨越一切，在此相遇</p>
@@ -740,6 +774,7 @@ export function SummerLoveSheet() {
         <div
           className="sl-strip-rows"
           data-paused={zoomedPhoto ? 'true' : 'false'}
+          data-reveal=""
           aria-label="两行自动滚动相册，点击单张照片可浮出放大查看"
         >
           {stripRows.map((rowPhotos, rowIdx) => (
@@ -779,19 +814,19 @@ export function SummerLoveSheet() {
           ))}
         </div>
 
-        <div className="sl-stories-outro">
+        <div className="sl-stories-outro" data-reveal="">
           <p>走过很多个寻常日子</p>
           <p>我们决定把往后的春夏秋冬</p>
           <p>交付彼此</p>
         </div>
 
-        <div className="sl-bilingual-quote">
+        <div className="sl-bilingual-quote" data-reveal="delay">
           <p className="sl-quote-en" lang="en">
             In the flow of time, love is the only eternity
           </p>
         </div>
 
-        <div className="sl-polaroid">
+        <div className="sl-polaroid" data-reveal="">
           <div className="sl-deckled-paper sl-deckled-polaroid">
             <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
           </div>
@@ -828,7 +863,7 @@ export function SummerLoveSheet() {
             </svg>
           ))}
         </div>
-        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en" data-reveal="">
           <span>Wedd</span>
           <span className="star-i">ı</span>
           <span>ng t</span>
@@ -836,7 +871,7 @@ export function SummerLoveSheet() {
           <span>me</span>
         </div>
 
-        <div className="sl-countdown" aria-label="婚礼倒计时">
+        <div className="sl-countdown" aria-label="婚礼倒计时" data-reveal="delay">
           {[
             { value: countdown.days, unit: '天' },
             { value: countdown.hours, unit: '时' },
@@ -891,7 +926,7 @@ export function SummerLoveSheet() {
           })}
         </div>
 
-        <div className="sl-calendar">
+        <div className="sl-calendar" data-reveal="">
           <div className="sl-cal-header">
             {calendar.monthStr} / {calendar.dayStr}
           </div>
@@ -922,15 +957,15 @@ export function SummerLoveSheet() {
 
       {/* 7. Wedding Venue & Map Card */}
       <section className="sl-block sl-venue-section">
-        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en" data-reveal="">
           <span>Wedd</span>
           <span className="star-i">ı</span>
           <span>ng venue</span>
         </div>
-        <p className="sl-venue-name">{invitation.venue.name}</p>
-        <p className="sl-venue-address">{invitation.venue.address}</p>
+        <p className="sl-venue-name" data-reveal="delay">{invitation.venue.name}</p>
+        <p className="sl-venue-address" data-reveal="delay">{invitation.venue.address}</p>
 
-        <div className="sl-map-card">
+        <div className="sl-map-card" data-reveal="">
           <div className="sl-map-canvas" aria-hidden="true">
             <div className="sl-map-road r1" />
             <div className="sl-map-road r2" />
@@ -959,7 +994,7 @@ export function SummerLoveSheet() {
       </section>
 
       {/* 8. RSVP Form (connected to existing /api/hello backend) */}
-      <section className="sl-block sl-rsvp-section">
+      <section className="sl-block sl-rsvp-section" data-reveal="">
         <div className="sl-display-word sl-stories-title sl-wedding-time-title sl-welcome-title" lang="en">
           <span>Welcome</span>
         </div>
@@ -991,13 +1026,13 @@ export function SummerLoveSheet() {
 
       {/* 13. Closing Poem, Bottom Cutout & Red Footer */}
       <section className="sl-block sl-outro">
-        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
+        <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en" data-reveal="">
           <span>W</span>
           <span className="star-i">ı</span>
           <span>th love</span>
         </div>
 
-        <div className="sl-copy sl-poem">
+        <div className="sl-copy sl-poem" data-reveal="delay">
           <p className="sl-poem-head">最后我们想说</p>
           <p>如果你正好有空</p>
           <p>来赴一场关于爱与重逢的约会</p>
@@ -1010,17 +1045,17 @@ export function SummerLoveSheet() {
           <p>祝有爱者更有爱，独立者更自由</p>
         </div>
 
-        <div className="sl-bottom-cutout">
+        <div className="sl-bottom-cutout" data-reveal="">
           <img src={p.closingCutout} alt="新人留影" draggable={false} />
         </div>
 
-        <p className="sl-see-you" lang="en">
+        <p className="sl-see-you" lang="en" data-reveal="">
           See you on 2027.03.27
         </p>
       </section>
 
       {/* 14. Interactive Architectural Ink-Sketch Patio — click the wall lamp to turn on the golden light */}
-      <section className="sl-patio-section" aria-label="庭院壁灯互动插画">
+      <section className="sl-patio-section" aria-label="庭院壁灯互动插画" data-reveal="">
         <div className="sl-patio-frame" data-lit={lampOn}>
           <img
             src={patioSketch}
