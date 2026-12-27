@@ -208,9 +208,7 @@
   padding: 0;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 38%);
-  background: rgb(0 0 0 / 16%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgb(24 22 20 / 32%);
   color: rgb(255 255 255 / 92%);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

@@ -30,20 +30,50 @@ function StopMotionDoodle({
   className: string
   phaseOffset?: number
 }) {
+  const hostRef = useRef<HTMLSpanElement>(null)
   const [step, setStep] = useState(0)
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => {
-      setStep(prev => (prev + 1) % DOODLE_CYCLE.length)
-    }, 480)
-    return () => window.clearInterval(id)
+    const host = hostRef.current
+    if (!host) return
+
+    let timer = 0
+    const start = () => {
+      if (timer) return
+      timer = window.setInterval(() => {
+        setStep(prev => (prev + 1) % DOODLE_CYCLE.length)
+      }, 480)
+    }
+    const stop = () => {
+      if (!timer) return
+      window.clearInterval(timer)
+      timer = 0
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
+      start()
+      return stop
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) start()
+        else stop()
+      },
+      { rootMargin: '80px 0px' },
+    )
+    observer.observe(host)
+    return () => {
+      observer.disconnect()
+      stop()
+    }
   }, [])
 
   const activeIdx = DOODLE_CYCLE[(step + phaseOffset) % DOODLE_CYCLE.length]
 
   return (
-    <span className={`sl-greeting-doodle ${className}`} aria-hidden="true">
+    <span ref={hostRef} className={`sl-greeting-doodle ${className}`} aria-hidden="true">
       {frames.map((src, i) => (
         <img
           key={i}
@@ -261,6 +291,7 @@ function DraggableMarqueeRow({
   paused: boolean
   onPhotoClick: (photo: { src: string; alt: string }) => void
 }) {
+  const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const offsetRef = useRef(0)
   const initializedRef = useRef(false)
@@ -274,6 +305,7 @@ function DraggableMarqueeRow({
   const lastTimeRef = useRef(0)
   const hoveringRef = useRef(false)
   const pausedRef = useRef(paused)
+  const inViewRef = useRef(true)
   const suppressClickUntilRef = useRef(0)
   const [dragging, setDragging] = useState(false)
 
@@ -282,11 +314,17 @@ function DraggableMarqueeRow({
   }, [paused])
 
   useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+
     let raf = 0
     let prev = performance.now()
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     function tick(now: number) {
+      raf = 0
+      if (!inViewRef.current) return
+
       const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000))
       prev = now
 
@@ -320,8 +358,38 @@ function DraggableMarqueeRow({
       raf = requestAnimationFrame(tick)
     }
 
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const startLoop = () => {
+      if (raf) return
+      prev = performance.now()
+      raf = requestAnimationFrame(tick)
+    }
+
+    const stopLoop = () => {
+      if (!raf) return
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
+      inViewRef.current = true
+      startLoop()
+      return stopLoop
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = Boolean(entries[0]?.isIntersecting)
+        inViewRef.current = visible
+        if (visible) startLoop()
+        else stopLoop()
+      },
+      { rootMargin: '140px 0px' },
+    )
+    observer.observe(viewport)
+    return () => {
+      observer.disconnect()
+      stopLoop()
+    }
   }, [direction, rowIdx, speed])
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
@@ -398,6 +466,7 @@ function DraggableMarqueeRow({
 
   return (
     <div
+      ref={viewportRef}
       className={`sl-marquee-viewport ${dragging ? 'is-dragging' : ''}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -420,7 +489,7 @@ function DraggableMarqueeRow({
                 <button
                   key={`${copy}-${rowIdx}-${idx}`}
                   type="button"
-                  className="sl-photo-frame sl-strip-item"
+                  className="sl-strip-item"
                   tabIndex={copy === 1 ? -1 : 0}
                   aria-label={`放大查看${label}`}
                   onClick={() => {
@@ -428,7 +497,7 @@ function DraggableMarqueeRow({
                     onPhotoClick({ src, alt: label })
                   }}
                 >
-                  <div className="sl-deckled-paper sl-deckled-sm sl-deckled-natural">
+                  <div className="sl-strip-card">
                     <img
                       src={src}
                       alt={label}
@@ -493,40 +562,24 @@ interface FloatingHeart {
   color: string
 }
 
-export function SummerLoveSheet() {
-  const targetDate = useMemo(() => new Date(invitation.weddingDateISO), [])
-  const [countdown, setCountdown] = useState(() => getCountdown(targetDate.getTime()))
-  const [lampOn, setLampOn] = useState(false)
-  const [activeStop, setActiveStop] = useState(0)
-  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
-  const [runnerHearts, setRunnerHearts] = useState<FloatingHeart[]>([])
-  const [runnerPopCount, setRunnerPopCount] = useState(0)
-  const [calHearts, setCalHearts] = useState<FloatingHeart[]>([])
-  const [calWaveCount, setCalWaveCount] = useState(0)
-  const [calCheerActive, setCalCheerActive] = useState(false)
-  const [calBubbleText, setCalBubbleText] = useState<string | null>(null)
+function WeddingCountdown({ targetMs }: { targetMs: number }) {
+  const [countdown, setCountdown] = useState(() => getCountdown(targetMs))
   const [cdPopCounts, setCdPopCounts] = useState([0, 0, 0, 0])
   const [cdPetals, setCdPetals] = useState<BurstPetal[]>([])
-  const heartIdRef = useRef(0)
-  const heartTimersRef = useRef<number[]>([])
-  const calCheerTimerRef = useRef<number | null>(null)
-  const calBubbleTimerRef = useRef<number | null>(null)
   const petalIdRef = useRef(0)
   const petalTimersRef = useRef<number[]>([])
-  const sheetRef = useRef<HTMLDivElement>(null)
-  const journeyRef = useRef<HTMLDivElement>(null)
-  const pathRef = useRef<SVGPathElement>(null)
-  const progressPathRef = useRef<SVGPathElement>(null)
-  const runnerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const hTimers = heartTimersRef.current
+    const id = window.setInterval(() => {
+      setCountdown(getCountdown(targetMs))
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [targetMs])
+
+  useEffect(() => {
     const pTimers = petalTimersRef.current
     return () => {
-      hTimers.forEach(id => window.clearTimeout(id))
       pTimers.forEach(id => window.clearTimeout(id))
-      if (calCheerTimerRef.current !== null) window.clearTimeout(calCheerTimerRef.current)
-      if (calBubbleTimerRef.current !== null) window.clearTimeout(calBubbleTimerRef.current)
     }
   }, [])
 
@@ -534,7 +587,7 @@ export function SummerLoveSheet() {
     setCdPopCounts(prev => prev.map((c, i) => (i === cardIdx ? c + 1 : c)))
     const count = 9
     const batch: BurstPetal[] = Array.from({ length: count }, (_, i) => {
-      const spread = (i - (count - 1) / 2) / ((count - 1) / 2) // -1 .. 1
+      const spread = (i - (count - 1) / 2) / ((count - 1) / 2)
       const dx = spread * (44 + Math.random() * 20) + (Math.random() - 0.5) * 14
       const peakY = -(36 + Math.random() * 34)
       return {
@@ -559,6 +612,94 @@ export function SummerLoveSheet() {
     }, 1150)
     petalTimersRef.current.push(tid)
   }
+
+  return (
+    <div className="sl-countdown" aria-label="婚礼倒计时" data-reveal="delay">
+      {[
+        { value: countdown.days, unit: '天' },
+        { value: countdown.hours, unit: '时' },
+        { value: countdown.minutes, unit: '分' },
+        { value: countdown.seconds, unit: '秒' },
+      ].map((item, idx) => {
+        const cardPetals = cdPetals.filter(p => p.cardIdx === idx)
+        return (
+          <div key={item.unit} className="sl-cd-slot">
+            <button
+              key={cdPopCounts[idx]}
+              type="button"
+              className={`sl-cd-card ${cdPopCounts[idx] > 0 ? 'is-hopping' : ''}`}
+              onClick={() => triggerCountdownBurst(idx)}
+              aria-label={`倒计时 ${item.value} ${item.unit}，点击撒花瓣`}
+            >
+              <strong>{item.value}</strong>
+              <span>{item.unit}</span>
+            </button>
+            {cardPetals.length > 0 && (
+              <span className="sl-cd-burst" aria-hidden="true">
+                {cardPetals.map(petal => (
+                  <svg
+                    key={petal.id}
+                    className="sl-cd-burst-petal"
+                    viewBox="0 0 24 24"
+                    style={
+                      {
+                        left: `${petal.startX}%`,
+                        top: `${petal.startY}%`,
+                        width: `${petal.size.toFixed(1)}px`,
+                        height: `${petal.size.toFixed(1)}px`,
+                        color: petal.color,
+                        '--burst-dx': `${petal.dx.toFixed(1)}px`,
+                        '--burst-peak-y': `${petal.peakY.toFixed(1)}px`,
+                        '--burst-end-y': `${petal.endY.toFixed(1)}px`,
+                        '--burst-rot': `${petal.rot.toFixed(1)}deg`,
+                        '--burst-delay': `${petal.delay.toFixed(0)}ms`,
+                      } as CSSProperties
+                    }
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M12.6 2.2C8.4 3.4 4.8 7.6 5.2 12.6c.3 3.9 3 7.1 6.7 8.8 1.1.5 2.4-.1 2.9-1.2 1.8-3.8 3.9-7.4 3.5-11.6-.4-3.7-2.6-6.9-5.7-6.4Z"
+                    />
+                  </svg>
+                ))}
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function SummerLoveSheet() {
+  const targetMs = useMemo(() => new Date(invitation.weddingDateISO).getTime(), [])
+  const [lampOn, setLampOn] = useState(false)
+  const [activeStop, setActiveStop] = useState(0)
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
+  const [runnerHearts, setRunnerHearts] = useState<FloatingHeart[]>([])
+  const [runnerPopCount, setRunnerPopCount] = useState(0)
+  const [calHearts, setCalHearts] = useState<FloatingHeart[]>([])
+  const [calWaveCount, setCalWaveCount] = useState(0)
+  const [calCheerActive, setCalCheerActive] = useState(false)
+  const [calBubbleText, setCalBubbleText] = useState<string | null>(null)
+  const heartIdRef = useRef(0)
+  const heartTimersRef = useRef<number[]>([])
+  const calCheerTimerRef = useRef<number | null>(null)
+  const calBubbleTimerRef = useRef<number | null>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const journeyRef = useRef<HTMLDivElement>(null)
+  const pathRef = useRef<SVGPathElement>(null)
+  const progressPathRef = useRef<SVGPathElement>(null)
+  const runnerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const hTimers = heartTimersRef.current
+    return () => {
+      hTimers.forEach(id => window.clearTimeout(id))
+      if (calCheerTimerRef.current !== null) window.clearTimeout(calCheerTimerRef.current)
+      if (calBubbleTimerRef.current !== null) window.clearTimeout(calBubbleTimerRef.current)
+    }
+  }, [])
 
   function triggerCalCoupleWave() {
     const nextIdx = calWaveCount % CAL_COUPLE_GREETINGS.length
@@ -629,13 +770,6 @@ export function SummerLoveSheet() {
     }, 1350)
     heartTimersRef.current.push(tid)
   }
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setCountdown(getCountdown(targetDate.getTime()))
-    }, 1000)
-    return () => window.clearInterval(id)
-  }, [targetDate])
 
   // Scroll-synced winding-path timeline: running couple glides along the S-curve as the user scrolls
   useEffect(() => {
@@ -1092,60 +1226,7 @@ export function SummerLoveSheet() {
           <span>me</span>
         </div>
 
-        <div className="sl-countdown" aria-label="婚礼倒计时" data-reveal="delay">
-          {[
-            { value: countdown.days, unit: '天' },
-            { value: countdown.hours, unit: '时' },
-            { value: countdown.minutes, unit: '分' },
-            { value: countdown.seconds, unit: '秒' },
-          ].map((item, idx) => {
-            const cardPetals = cdPetals.filter(p => p.cardIdx === idx)
-            return (
-              <div key={item.unit} className="sl-cd-slot">
-                <button
-                  key={cdPopCounts[idx]}
-                  type="button"
-                  className={`sl-cd-card ${cdPopCounts[idx] > 0 ? 'is-hopping' : ''}`}
-                  onClick={() => triggerCountdownBurst(idx)}
-                  aria-label={`倒计时 ${item.value} ${item.unit}，点击撒花瓣`}
-                >
-                  <strong>{item.value}</strong>
-                  <span>{item.unit}</span>
-                </button>
-                {cardPetals.length > 0 && (
-                  <span className="sl-cd-burst" aria-hidden="true">
-                    {cardPetals.map(petal => (
-                      <svg
-                        key={petal.id}
-                        className="sl-cd-burst-petal"
-                        viewBox="0 0 24 24"
-                        style={
-                          {
-                            left: `${petal.startX}%`,
-                            top: `${petal.startY}%`,
-                            width: `${petal.size.toFixed(1)}px`,
-                            height: `${petal.size.toFixed(1)}px`,
-                            color: petal.color,
-                            '--burst-dx': `${petal.dx.toFixed(1)}px`,
-                            '--burst-peak-y': `${petal.peakY.toFixed(1)}px`,
-                            '--burst-end-y': `${petal.endY.toFixed(1)}px`,
-                            '--burst-rot': `${petal.rot.toFixed(1)}deg`,
-                            '--burst-delay': `${petal.delay.toFixed(0)}ms`,
-                          } as CSSProperties
-                        }
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M12.6 2.2C8.4 3.4 4.8 7.6 5.2 12.6c.3 3.9 3 7.1 6.7 8.8 1.1.5 2.4-.1 2.9-1.2 1.8-3.8 3.9-7.4 3.5-11.6-.4-3.7-2.6-6.9-5.7-6.4Z"
-                        />
-                      </svg>
-                    ))}
-                  </span>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        <WeddingCountdown targetMs={targetMs} />
 
         <p className="sl-cal-sub" data-reveal="">{invitation.dateLabel}</p>
         <p className="sl-cal-lunar" data-reveal="delay">{invitation.lunarLabel}</p>
