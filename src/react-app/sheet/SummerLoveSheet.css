@@ -198,13 +198,11 @@
 .sl-env-card {
   width: 100%;
   height: 100%;
-  background-color: #fbf9f4;
+  background-color: #ffffff;
   background-image:
-    radial-gradient(ellipse at 25% 20%, rgb(255 255 255 / 70%), transparent 60%),
-    linear-gradient(155deg, rgb(255 255 255 / 45%) 0%, rgb(228 220 206 / 28%) 100%),
+    linear-gradient(160deg, rgb(255 255 255 / 86%) 0%, rgb(247 247 246 / 78%) 100%),
     url('../assets/scene/paper-bg.png');
-  background-size: 100% 100%, 100% 100%, 240px auto;
-  background-blend-mode: normal, multiply, multiply;
+  background-size: 100% 100%, 240px auto;
   clip-path: url(#deckledCardClip);
   padding: 13px 13px 16px;
 }
@@ -374,6 +372,7 @@
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
+  transform: scaleX(-1);
   display: block;
 }
 
@@ -455,21 +454,40 @@
   color: var(--muted);
 }
 
-/* 4. Photo Frames & Corner Doodles */
-.sl-photo-frame {
-  position: relative;
+/* 4. Photo Frames, Deckled Paper Borders & Corner Doodles */
+.sl-deckled-paper {
   width: 100%;
-  border-radius: 4px;
-  background: #ebe6de;
-  box-shadow: 0 10px 28px rgb(43 39 36 / 10%);
+  height: 100%;
+  padding: 12px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(160deg, rgb(255 255 255 / 86%) 0%, rgb(247 247 246 / 78%) 100%),
+    url('../assets/scene/paper-bg.png');
+  background-size: 100% 100%, 240px auto;
+  clip-path: url(#deckledCardClip);
 }
 
-.sl-photo-frame img {
+.sl-deckled-paper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 4px;
+  object-position: center 22%;
+  clip-path: url(#deckledPhotoClip);
   display: block;
+}
+
+.sl-deckled-sm {
+  padding: 9px;
+}
+
+.sl-deckled-polaroid {
+  padding: 13px 13px 44px;
+}
+
+.sl-photo-frame {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 3px 8px rgb(43 39 36 / 13%));
 }
 
 .sl-photo-frame.portrait {
@@ -509,6 +527,54 @@
   right: -18px;
   bottom: -22px;
   transform: rotate(8deg);
+}
+
+/* Right-peeking swipeable photo card deck */
+.sl-deck-wrap {
+  width: 92%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sl-deck-stage {
+  position: relative;
+  width: 100%;
+  padding-right: 26px;
+  aspect-ratio: 1 / 1.24;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sl-deck-stage:active {
+  cursor: grabbing;
+}
+
+.sl-deck-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(100% - 28px);
+  transform-origin: right bottom;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, filter 260ms ease;
+  will-change: transform, opacity;
+}
+
+.sl-deck-card.is-dragging {
+  transition: none;
+}
+
+.sl-deck-corner {
+  z-index: 12;
+}
+
+.sl-deck-stage .sl-corner-br {
+  right: 8px;
+  bottom: -18px;
 }
 
 /* 5. Scroll-Synced Winding-Path Relationship Timeline & Staggered Collage */
@@ -731,10 +797,7 @@
 .sl-polaroid {
   position: relative;
   width: 82%;
-  padding: 12px 12px 44px;
-  background: #ffffff;
-  border-radius: 3px;
-  box-shadow: 0 12px 30px rgb(43 39 36 / 12%);
+  filter: drop-shadow(0 4px 10px rgb(43 39 36 / 13%));
 }
 
 .sl-polaroid img {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { AttendanceForm } from '../AttendanceForm'
 import doodleBoy from '../assets/sheet/doodle-boy.png'
 import doodleGirl from '../assets/sheet/doodle-girl.png'
@@ -75,6 +75,127 @@ function getCountdown(targetMs: number) {
     minutes: String(minutes).padStart(2, '0'),
     seconds: String(seconds).padStart(2, '0'),
   }
+}
+
+function FeaturePhotoDeck({ photos }: { photos: string[] }) {
+  const [index, setIndex] = useState(0)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [leavingDir, setLeavingDir] = useState<0 | -1 | 1>(0)
+  const startXRef = useRef(0)
+  const movedRef = useRef(false)
+  const leavingRef = useRef(false)
+
+  function stepDeck(dir: -1 | 1) {
+    if (leavingRef.current || photos.length <= 1) return
+    leavingRef.current = true
+    setLeavingDir(dir)
+    window.setTimeout(() => {
+      setIndex(i => (i + (dir === -1 ? 1 : photos.length - 1)) % photos.length)
+      setLeavingDir(0)
+      setDragX(0)
+      leavingRef.current = false
+    }, 300)
+  }
+
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (leavingRef.current) return
+    startXRef.current = e.clientX
+    movedRef.current = false
+    setDragging(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (!dragging) return
+    const dx = e.clientX - startXRef.current
+    if (Math.abs(dx) > 6) movedRef.current = true
+    setDragX(dx)
+  }
+
+  function onPointerUp() {
+    if (!dragging) return
+    setDragging(false)
+    if (!movedRef.current) {
+      stepDeck(-1)
+    } else if (dragX < -42) {
+      stepDeck(-1)
+    } else if (dragX > 42) {
+      stepDeck(1)
+    } else {
+      setDragX(0)
+    }
+  }
+
+  // Pull progress (0..1) while user drags left so back cards smoothly rise forward
+  const pull = dragging ? Math.min(1, Math.max(0, -dragX / 160)) : leavingDir === -1 ? 1 : 0
+  const visibleLayers = [2, 1, 0].filter(o => o < photos.length)
+
+  return (
+    <div className="sl-deck-wrap">
+      <div
+        className="sl-deck-stage"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          setDragging(false)
+          setDragX(0)
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="左滑或轻点切换下一张婚纱照"
+        onKeyDown={e => {
+          if (e.key === 'ArrowLeft' || e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            stepDeck(-1)
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault()
+            stepDeck(1)
+          }
+        }}
+      >
+        <CornerMusicStars className="sl-corner-tl sl-deck-corner" />
+        {visibleLayers.map(offset => {
+          const photoIdx = (index + offset) % photos.length
+          const isTop = offset === 0
+          const effectiveOffset = isTop ? 0 : Math.max(0, offset - pull)
+          const shiftX = effectiveOffset * 13
+          const scale = 1 - effectiveOffset * 0.052
+          const fanRotate = effectiveOffset * 2.4
+
+          let transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0) scale(${scale.toFixed(3)}) rotate(${fanRotate.toFixed(2)}deg)`
+          let opacity = 1
+          if (isTop && leavingDir !== 0) {
+            transform = `translate3d(${leavingDir * 112}%, 0, 0) rotate(${leavingDir * 4.5}deg)`
+            opacity = 0
+          } else if (isTop && dragging) {
+            transform = `translate3d(${dragX}px, 0, 0) rotate(${dragX * 0.025}deg)`
+          }
+
+          return (
+            <div
+              key={`${photoIdx}-${offset}`}
+              className={`sl-deck-card ${isTop ? 'is-top' : ''} ${dragging && isTop ? 'is-dragging' : ''}`}
+              style={{
+                zIndex: 10 - offset,
+                transform,
+                opacity,
+                filter: isTop
+                  ? 'drop-shadow(0 4px 10px rgb(43 39 36 / 14%))'
+                  : `drop-shadow(0 3px 7px rgb(43 39 36 / 11%)) brightness(${(1 - effectiveOffset * 0.055).toFixed(3)})`,
+              }}
+            >
+              <div className="sl-deckled-paper">
+                <img src={photos[photoIdx]} alt="婚纱照" draggable={false} />
+              </div>
+            </div>
+          )
+        })}
+        <CornerMusicStars className="sl-corner-br sl-deck-corner" />
+      </div>
+    </div>
+  )
 }
 
 export function SummerLoveSheet() {
@@ -307,13 +428,9 @@ export function SummerLoveSheet() {
         />
       </section>
 
-      {/* 4. Photo 1 + Corner Star & Music Doodles */}
+      {/* 4. Swipeable Right-Peeking Photo Card Deck + Corner Star & Music Doodles */}
       <section className="sl-block sl-photo-single">
-        <div className="sl-photo-frame portrait">
-          <CornerMusicStars className="sl-corner-tl" />
-          <img src={p.feature1} alt="婚纱照" draggable={false} />
-          <CornerMusicStars className="sl-corner-br" />
-        </div>
+        <FeaturePhotoDeck photos={p.featureDeck} />
       </section>
 
       {/* 5. Scroll-Synced Winding-Path Relationship Timeline & Photo Collage */}
@@ -413,10 +530,14 @@ export function SummerLoveSheet() {
 
         <div className="sl-staggered-vertical">
           <div className="sl-photo-frame tall left">
-            <img src={p.collageLeft} alt="合影左" draggable={false} />
+            <div className="sl-deckled-paper sl-deckled-sm">
+              <img src={p.collageLeft} alt="合影左" draggable={false} />
+            </div>
           </div>
           <div className="sl-photo-frame tall right">
-            <img src={p.collageRight} alt="合影右" draggable={false} />
+            <div className="sl-deckled-paper sl-deckled-sm">
+              <img src={p.collageRight} alt="合影右" draggable={false} />
+            </div>
           </div>
         </div>
 
@@ -433,7 +554,9 @@ export function SummerLoveSheet() {
         </div>
 
         <div className="sl-polaroid">
-          <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
+          <div className="sl-deckled-paper sl-deckled-polaroid">
+            <img src={p.polaroid} alt="拍立得纪念" draggable={false} />
+          </div>
           <SparkleTrioDoodle className="sl-polaroid-sparkles" />
         </div>
       </section>

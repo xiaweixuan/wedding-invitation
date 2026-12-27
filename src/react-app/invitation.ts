@@ -3,6 +3,10 @@ import bouquet from './assets/cover/bouquet.webp'
 import snowWalk from './assets/cover/snow-walk.webp'
 import avatarGroom from './assets/sheet/avatar-groom.jpg'
 import avatarBride from './assets/sheet/avatar-bride.jpg'
+import redPortrait from './assets/sheet/red-portrait.jpg'
+import redPortrait2 from './assets/sheet/red-portrait-2.jpg'
+import redPortrait3 from './assets/sheet/red-portrait-3.jpg'
+import redPortrait4 from './assets/sheet/red-portrait-4.jpg'
 
 export const invitation = {
   title: 'Wedding Invitation',
@@ -42,6 +46,7 @@ export const invitation = {
     groomChildhood: avatarGroom,
     brideChildhood: avatarBride,
     feature1: bouquet,
+    featureDeck: [redPortrait, redPortrait2, redPortrait3, redPortrait4],
     milestoneWide: sea,
     collageLeft: snowWalk,
     collageRight: bouquet,
