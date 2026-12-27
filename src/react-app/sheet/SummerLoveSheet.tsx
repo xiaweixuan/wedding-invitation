@@ -246,6 +246,31 @@ function FeaturePhotoDeck({ photos }: { photos: string[] }) {
 }
 
 const HEART_COLORS = ['#d9383a', '#e85d75', '#f28ca0', '#b8252a', '#ef6c7a']
+const BURST_PETAL_COLORS = ['#f6cbd4', '#f2aebe', '#e6899d', '#fae0e5', '#df788e', '#f8d7de']
+
+interface BurstPetal {
+  id: number
+  cardIdx: number
+  startX: number
+  startY: number
+  dx: number
+  peakY: number
+  endY: number
+  rot: number
+  size: number
+  delay: number
+  color: string
+}
+
+const SPRING_PETALS = [
+  { left: 10, size: 13, duration: 11.8, delay: -2.4, sway: 22, rot: 210, color: '#f2bcc7', opacity: 0.72 },
+  { left: 28, size: 11, duration: 14.2, delay: -8.6, sway: -18, rot: -185, color: '#f7d5dc', opacity: 0.65 },
+  { left: 48, size: 14, duration: 12.6, delay: -5.1, sway: 26, rot: 240, color: '#e79eab', opacity: 0.62 },
+  { left: 66, size: 12, duration: 15.0, delay: -11.3, sway: -24, rot: -220, color: '#f3c4cd', opacity: 0.7 },
+  { left: 84, size: 15, duration: 10.8, delay: -3.8, sway: -20, rot: 195, color: '#e28f9f', opacity: 0.58 },
+  { left: 20, size: 10, duration: 13.4, delay: -10.2, sway: 16, rot: -160, color: '#f8dce2', opacity: 0.68 },
+  { left: 76, size: 12, duration: 12.2, delay: -6.9, sway: 20, rot: 205, color: '#ebb0bc', opacity: 0.64 },
+] as const
 
 interface FloatingHeart {
   id: number
@@ -267,19 +292,55 @@ export function SummerLoveSheet() {
   const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; alt: string } | null>(null)
   const [runnerHearts, setRunnerHearts] = useState<FloatingHeart[]>([])
   const [runnerPopCount, setRunnerPopCount] = useState(0)
+  const [cdPopCounts, setCdPopCounts] = useState([0, 0, 0, 0])
+  const [cdPetals, setCdPetals] = useState<BurstPetal[]>([])
   const heartIdRef = useRef(0)
   const heartTimersRef = useRef<number[]>([])
+  const petalIdRef = useRef(0)
+  const petalTimersRef = useRef<number[]>([])
   const journeyRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const progressPathRef = useRef<SVGPathElement>(null)
   const runnerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const timers = heartTimersRef.current
+    const hTimers = heartTimersRef.current
+    const pTimers = petalTimersRef.current
     return () => {
-      timers.forEach(id => window.clearTimeout(id))
+      hTimers.forEach(id => window.clearTimeout(id))
+      pTimers.forEach(id => window.clearTimeout(id))
     }
   }, [])
+
+  function triggerCountdownBurst(cardIdx: number) {
+    setCdPopCounts(prev => prev.map((c, i) => (i === cardIdx ? c + 1 : c)))
+    const count = 9
+    const batch: BurstPetal[] = Array.from({ length: count }, (_, i) => {
+      const spread = (i - (count - 1) / 2) / ((count - 1) / 2) // -1 .. 1
+      const dx = spread * (44 + Math.random() * 20) + (Math.random() - 0.5) * 14
+      const peakY = -(36 + Math.random() * 34)
+      return {
+        id: ++petalIdRef.current,
+        cardIdx,
+        startX: 50 + spread * 22 + (Math.random() - 0.5) * 10,
+        startY: 26 + (Math.random() - 0.5) * 16,
+        dx,
+        peakY,
+        endY: peakY + 26 + Math.random() * 24,
+        rot: spread * 140 + (Math.random() - 0.5) * 90,
+        size: 10 + Math.random() * 5,
+        delay: i * 24 + Math.random() * 20,
+        color: BURST_PETAL_COLORS[(petalIdRef.current + i) % BURST_PETAL_COLORS.length],
+      }
+    })
+    setCdPetals(prev => [...prev.slice(-36), ...batch])
+    const ids = new Set(batch.map(p => p.id))
+    const tid = window.setTimeout(() => {
+      setCdPetals(prev => prev.filter(p => !ids.has(p.id)))
+      petalTimersRef.current = petalTimersRef.current.filter(t => t !== tid)
+    }, 1150)
+    petalTimersRef.current.push(tid)
+  }
 
   function triggerRunnerHearts() {
     setRunnerPopCount(c => c + 1)
@@ -740,6 +801,33 @@ export function SummerLoveSheet() {
 
       {/* 6. Wedding Time: Title, Live Countdown & Monthly Calendar */}
       <section className="sl-block sl-date-section">
+        <div className="sl-petal-field" aria-hidden="true">
+          {SPRING_PETALS.map((petal, idx) => (
+            <svg
+              key={idx}
+              className="sl-petal"
+              viewBox="0 0 24 24"
+              style={
+                {
+                  left: `${petal.left}%`,
+                  width: `${petal.size}px`,
+                  height: `${petal.size}px`,
+                  color: petal.color,
+                  '--petal-duration': `${petal.duration}s`,
+                  '--petal-delay': `${petal.delay}s`,
+                  '--petal-sway': `${petal.sway}px`,
+                  '--petal-rot': `${petal.rot}deg`,
+                  '--petal-opacity': petal.opacity,
+                } as CSSProperties
+              }
+            >
+              <path
+                fill="currentColor"
+                d="M12.6 2.2C8.4 3.4 4.8 7.6 5.2 12.6c.3 3.9 3 7.1 6.7 8.8 1.1.5 2.4-.1 2.9-1.2 1.8-3.8 3.9-7.4 3.5-11.6-.4-3.7-2.6-6.9-5.7-6.4Z"
+              />
+            </svg>
+          ))}
+        </div>
         <div className="sl-display-word sl-stories-title sl-wedding-time-title" lang="en">
           <span>Wedd</span>
           <span className="star-i">ı</span>
@@ -754,12 +842,53 @@ export function SummerLoveSheet() {
             { value: countdown.hours, unit: '时' },
             { value: countdown.minutes, unit: '分' },
             { value: countdown.seconds, unit: '秒' },
-          ].map(item => (
-            <div key={item.unit} className="sl-cd-card">
-              <strong>{item.value}</strong>
-              <span>{item.unit}</span>
-            </div>
-          ))}
+          ].map((item, idx) => {
+            const cardPetals = cdPetals.filter(p => p.cardIdx === idx)
+            return (
+              <div key={item.unit} className="sl-cd-slot">
+                <button
+                  key={cdPopCounts[idx]}
+                  type="button"
+                  className={`sl-cd-card ${cdPopCounts[idx] > 0 ? 'is-hopping' : ''}`}
+                  onClick={() => triggerCountdownBurst(idx)}
+                  aria-label={`倒计时 ${item.value} ${item.unit}，点击撒花瓣`}
+                >
+                  <strong>{item.value}</strong>
+                  <span>{item.unit}</span>
+                </button>
+                {cardPetals.length > 0 && (
+                  <span className="sl-cd-burst" aria-hidden="true">
+                    {cardPetals.map(petal => (
+                      <svg
+                        key={petal.id}
+                        className="sl-cd-burst-petal"
+                        viewBox="0 0 24 24"
+                        style={
+                          {
+                            left: `${petal.startX}%`,
+                            top: `${petal.startY}%`,
+                            width: `${petal.size.toFixed(1)}px`,
+                            height: `${petal.size.toFixed(1)}px`,
+                            color: petal.color,
+                            '--burst-dx': `${petal.dx.toFixed(1)}px`,
+                            '--burst-peak-y': `${petal.peakY.toFixed(1)}px`,
+                            '--burst-end-y': `${petal.endY.toFixed(1)}px`,
+                            '--burst-rot': `${petal.rot.toFixed(1)}deg`,
+                            '--burst-delay': `${petal.delay.toFixed(0)}ms`,
+                          } as CSSProperties
+                        }
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M12.6 2.2C8.4 3.4 4.8 7.6 5.2 12.6c.3 3.9 3 7.1 6.7 8.8 1.1.5 2.4-.1 2.9-1.2 1.8-3.8 3.9-7.4 3.5-11.6-.4-3.7-2.6-6.9-5.7-6.4Z"
+                        />
+                      </svg>
+                    ))}
+                  </span>
+                )}
+              </div>
+            )
+          })}
         </div>
 
         <div className="sl-calendar">
