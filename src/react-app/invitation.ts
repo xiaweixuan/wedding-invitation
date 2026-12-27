@@ -32,7 +32,7 @@ export const invitation = {
   couple: '夏炜轩 & 张瑶',
   groom: '夏炜轩',
   bride: '张瑶',
-  bgm: '',
+  bgm: '/audio/bgm.m4a',
   // 婚礼日期配置（倒计时与日历会自动按此日期联动）
   weddingDateISO: '2027-03-27T12:00:00+08:00',
   dateLabel: '2027年3月27日 星期六',

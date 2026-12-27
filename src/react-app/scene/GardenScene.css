@@ -197,27 +197,40 @@
   will-change: opacity;
 }
 
-/* Subtle ring + spinning music icon framing the miniature circular portal on the Cover */
+/* Single persistent top-right music circle across Cover, Garden & Cotton-Paper Sheet */
 .portal-ring {
-  position: absolute;
-  left: var(--cx);
-  top: var(--cy);
-  z-index: 3;
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 40;
   width: 36px;
   height: 36px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 32%);
-  background: transparent;
-  color: rgb(255 255 255 / 88%);
+  border: 1px solid rgb(255 255 255 / 38%);
+  background: rgb(0 0 0 / 16%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgb(255 255 255 / 92%);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   display: grid;
   place-items: center;
-  transform: translate(-50%, -50%);
   box-shadow: 0 2px 10px rgb(0 0 0 / 16%);
-  opacity: clamp(0, calc(0.88 - var(--open) * 2.4), 0.88);
-  transition: transform 220ms ease, border-color 220ms ease;
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    color 280ms ease,
+    box-shadow 280ms ease;
   animation: portal-breathe 3.6s ease-in-out infinite;
+}
+
+.portal-ring[data-theme='light'] {
+  border-color: rgb(43 39 36 / 14%);
+  background: rgb(255 253 249 / 84%);
+  color: #a61b1b;
+  box-shadow: 0 4px 14px rgb(43 39 36 / 12%);
+  animation: none;
 }
 
 .portal-ring::after {
@@ -228,17 +241,16 @@
 }
 
 .portal-ring:hover {
-  border-color: rgb(255 255 255 / 62%);
+  border-color: rgb(255 255 255 / 66%);
+}
+
+.portal-ring[data-theme='light']:hover {
+  border-color: rgb(166 27 27 / 34%);
 }
 
 .portal-ring:focus-visible {
-  outline: 2px solid white;
+  outline: 2px solid currentColor;
   outline-offset: 4px;
-}
-
-.story-sticky[data-portal-hidden='true'] .portal-ring,
-.story-sticky[data-opened='true'] .portal-ring {
-  pointer-events: none;
 }
 
 .music-icon {
@@ -249,9 +261,14 @@
   animation: music-spin 5.5s linear infinite;
 }
 
+.portal-ring[data-theme='light'] .music-icon,
+.portal-ring[data-theme='light'] .music-slash {
+  filter: none;
+}
+
 .portal-ring[data-playing='false'] .music-icon {
   animation-play-state: paused;
-  opacity: 0.6;
+  opacity: 0.58;
 }
 
 .music-slash {

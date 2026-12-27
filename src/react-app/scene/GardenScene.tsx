@@ -20,8 +20,10 @@ export function GardenScene({ children }: Props) {
   const walkProgressRef = useRef(0)
   const autoScrollRafRef = useRef(0)
   const autoTriggeredRef = useRef(false)
+  const userMutedRef = useRef(false)
   const [inView, setInView] = useState(false)
-  const [musicPlaying, setMusicPlaying] = useState(true)
+  const [musicPlaying, setMusicPlaying] = useState(false)
+  const [lightBgmStyle, setLightBgmStyle] = useState(false)
 
   const cancelAutoScroll = useCallback(() => {
     if (autoScrollRafRef.current) {
@@ -106,8 +108,8 @@ export function GardenScene({ children }: Props) {
 
       const vw = sticky!.clientWidth || window.innerWidth
       const cx = vw - PORTAL_INSET - PORTAL_RADIUS
-      const cy = vh - PORTAL_INSET - PORTAL_RADIUS
-      const maxR = Math.hypot(cx, cy) + 24
+      const cy = PORTAL_INSET + PORTAL_RADIUS
+      const maxR = Math.hypot(cx, vh - cy) + 24
       const easedOpen = Math.pow(openRaw, 1.32)
       const radius = PORTAL_RADIUS + (maxR - PORTAL_RADIUS) * easedOpen
 
@@ -126,6 +128,10 @@ export function GardenScene({ children }: Props) {
       sticky!.style.setProperty('--r', `${radius.toFixed(1)}px`)
       sticky!.dataset.opened = openRaw >= 0.995 ? 'true' : 'false'
       sticky!.dataset.portalHidden = openRaw >= 0.35 ? 'true' : 'false'
+      setLightBgmStyle(prev => {
+        const next = panelRaw >= 0.82
+        return prev === next ? prev : next
+      })
 
       // Reset one-shot auto-cruise if user scrolls back up into the Cover
       if (openRaw < 0.7) {
@@ -170,22 +176,67 @@ export function GardenScene({ children }: Props) {
     }
   }, [cancelAutoScroll, startAutoCruise])
 
+  const tryPlayBgm = useCallback(() => {
+    const audio = audioRef.current
+    if (!audio || !invitation.bgm || userMutedRef.current || !audio.paused) return
+    void audio.play().catch(() => {})
+  }, [])
+
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !invitation.bgm) return
-    if (musicPlaying) {
-      void audio.play().catch(() => {})
-    } else {
-      audio.pause()
+
+    const onPlay = () => setMusicPlaying(true)
+    const onPause = () => setMusicPlaying(false)
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onPause)
+
+    // Attempt immediate autoplay (succeeds in WeChat / permissive browsers)
+    tryPlayBgm()
+
+    // Unlock audio on WeChat WebView ready or first user gesture anywhere on page
+    const onFirstGesture = () => {
+      tryPlayBgm()
+      if (!audio.paused || userMutedRef.current) {
+        window.removeEventListener('pointerdown', onFirstGesture)
+        window.removeEventListener('touchstart', onFirstGesture)
+        window.removeEventListener('keydown', onFirstGesture)
+      }
     }
-  }, [musicPlaying])
+    document.addEventListener('WeixinJSBridgeReady', tryPlayBgm)
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true })
+    window.addEventListener('touchstart', onFirstGesture, { passive: true })
+    window.addEventListener('keydown', onFirstGesture)
+
+    return () => {
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onPause)
+      document.removeEventListener('WeixinJSBridgeReady', tryPlayBgm)
+      window.removeEventListener('pointerdown', onFirstGesture)
+      window.removeEventListener('touchstart', onFirstGesture)
+      window.removeEventListener('keydown', onFirstGesture)
+    }
+  }, [tryPlayBgm])
 
   function toggleMusic(event: MouseEvent<HTMLButtonElement>) {
     event.stopPropagation()
-    setMusicPlaying(playing => !playing)
+    const audio = audioRef.current
+    if (!audio || !invitation.bgm) return
+    if (audio.paused) {
+      userMutedRef.current = false
+      const p = audio.play()
+      if (p) {
+        p.then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false))
+      }
+    } else {
+      userMutedRef.current = true
+      audio.pause()
+      setMusicPlaying(false)
+    }
   }
 
   function openGallery() {
+    tryPlayBgm()
     const story = storyRef.current
     const openSpacer = openSpacerRef.current
     const walkSpacer = walkSpacerRef.current
@@ -245,7 +296,7 @@ export function GardenScene({ children }: Props) {
             '--open': 0,
             '--walk': 0,
             '--cx': `calc(100% - ${PORTAL_INSET + PORTAL_RADIUS}px)`,
-            '--cy': `calc(100% - ${PORTAL_INSET + PORTAL_RADIUS}px)`,
+            '--cy': `${PORTAL_INSET + PORTAL_RADIUS}px`,
             '--r': `${PORTAL_RADIUS}px`,
           } as CSSProperties
         }
@@ -265,37 +316,38 @@ export function GardenScene({ children }: Props) {
           </div>
         </div>
 
-        {/* Layer 3: Circular portal with spinning music note icon in the bottom-right corner */}
-        <button
-          type="button"
-          className="portal-ring"
-          data-playing={musicPlaying}
-          aria-label={musicPlaying ? '关闭背景音乐' : '开启背景音乐'}
-          aria-pressed={!musicPlaying}
-          onClick={toggleMusic}
-        >
-          <svg className="music-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8l10-1.8v9.5a2.5 2.5 0 1 1-1.5-2.3V7.3l-7 1.3v8.9Z"
-              fill="currentColor"
-            />
-          </svg>
-          {!musicPlaying && (
-            <svg className="music-slash" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M5 5l14 14"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          )}
-        </button>
-
         {invitation.bgm && (
-          <audio ref={audioRef} src={invitation.bgm} loop preload="none" />
+          <audio ref={audioRef} src={invitation.bgm} loop playsInline preload="metadata" />
         )}
       </div>
+
+      {/* Single persistent top-right music circle across Cover, Garden, and Cotton-Paper Sheet */}
+      <button
+        type="button"
+        className="portal-ring"
+        data-playing={musicPlaying ? 'true' : 'false'}
+        data-theme={lightBgmStyle ? 'light' : 'dark'}
+        aria-label={musicPlaying ? '暂停背景音乐' : '播放背景音乐'}
+        aria-pressed={!musicPlaying}
+        onClick={toggleMusic}
+      >
+        <svg className="music-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9 17.5a2.5 2.5 0 1 1-1.5-2.3V6.8l10-1.8v9.5a2.5 2.5 0 1 1-1.5-2.3V7.3l-7 1.3v8.9Z"
+            fill="currentColor"
+          />
+        </svg>
+        {!musicPlaying && (
+          <svg className="music-slash" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M5 5l14 14"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </button>
 
       {/* Stage 1: Scroll travel for expanding the bottom-right circular portal to full screen */}
       <div ref={openSpacerRef} className="open-spacer" aria-hidden="true" />
